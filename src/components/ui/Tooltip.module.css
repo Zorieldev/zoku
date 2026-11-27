@@ -1,0 +1,46 @@
+.wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  pointer-events: none;
+  max-width: calc(100vw - var(--space-4, 16px));
+  width: max-content;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: var(--space-1) var(--space-2);
+  background: var(--tooltip-bg, var(--bg-elevated));
+  border: var(--border-sm) solid var(--tooltip-border, var(--border-cyan));
+  border-radius: var(--radius-xs);
+  box-shadow: var(--tooltip-shadow, var(--shadow-lg));
+  color: var(--tooltip-color, var(--text-primary));
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-none);
+  letter-spacing: var(--tracking-wide);
+  animation: tooltipFadeIn var(--dur-instant, 100ms) var(--ease-out) both;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    animation: none;
+  }
+}

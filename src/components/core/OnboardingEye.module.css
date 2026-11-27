@@ -1,0 +1,82 @@
+.eyeStage {
+  --eye-base-x: 11px;
+  --eye-base-y: 2px;
+  --eye-dx: 0px;
+  --eye-dy: 0px;
+  --eye-rx: 0deg;
+  --eye-ry: 0deg;
+  position: relative;
+  width: 184px;
+  height: 184px;
+  margin: auto 0;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.orbitRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(0, 229, 240, 0.34);
+  animation: eyeOrbitSpin 24s linear infinite;
+}
+
+.eyeRing {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #22d3ee 0,
+    #22d3ee 18%,
+    var(--bg-dark, #0d0f14) 38%,
+    #facc15 55%,
+    #facc15 66%,
+    #22d3ee 100%
+  );
+  box-shadow: 0 12px 32px rgba(0, 229, 240, 0.16);
+  transform: perspective(420px) rotateX(var(--eye-rx)) rotateY(var(--eye-ry));
+  transition: transform 0.1s ease-out;
+}
+
+.eyeLens {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg-base);
+}
+
+.eyeImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  translate: calc(var(--eye-base-x) + var(--eye-dx)) calc(var(--eye-base-y) + var(--eye-dy));
+  scale: 1.64;
+  transition: translate 0.08s ease-out;
+}
+
+@keyframes eyeOrbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbitRing {
+    animation: none;
+  }
+
+  .eyeRing,
+  .eyeImg {
+    transform: none;
+    translate: var(--eye-base-x) var(--eye-base-y);
+    transition: none;
+  }
+}

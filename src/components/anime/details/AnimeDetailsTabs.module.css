@@ -1,0 +1,171 @@
+.tabsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.tabList {
+  display: flex;
+  gap: var(--space-2);
+  min-height: 40px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-base);
+  scrollbar-width: none;
+  margin-bottom: var(--space-3);
+}
+
+.tabList::-webkit-scrollbar {
+  display: none;
+}
+
+:global([data-testid='anime-header-nav-host']) .tabList {
+  border-bottom: 0;
+  margin-bottom: 0;
+  gap: 6px;
+  overflow: visible;
+  align-items: flex-end;
+}
+
+:global([data-testid='anime-header-nav-host']) .tab {
+  min-height: 38px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius-sm, 6px) var(--radius-sm, 6px) 0 0;
+  margin-bottom: -1px;
+  transform: none;
+}
+
+:global([data-testid='anime-header-nav-host']) .tab:hover {
+  transform: none;
+}
+
+/* Desactivar cualquier underline legado en el host del header */
+:global([data-testid='anime-header-nav-host']) .tab::after {
+  display: none;
+  content: none;
+}
+
+:global([data-testid='anime-header-nav-host']) .tab[data-active='true'] {
+  background: color-mix(in srgb, var(--anime-accent, var(--yellow)) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--anime-accent, var(--yellow)) 30%, transparent);
+  border-bottom: 0;
+  color: var(--anime-accent, var(--yellow));
+  box-shadow: none;
+  z-index: 3;
+}
+
+:global([data-testid='anime-header-nav-host']) .tab[data-active='true']::after {
+  display: none;
+  content: none;
+}
+
+.tab {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 48px;
+  padding: 6px 16px 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.tab:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-1px);
+}
+
+.tabIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  transition: transform var(--transition-fast);
+}
+
+.tab:hover .tabIcon {
+  transform: scale(1.1);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.tab::after {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 3px;
+  background: var(--yellow);
+  content: '';
+  opacity: 0;
+  transform: scaleX(0.35);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.tab[data-active='true'] {
+  border-bottom-color: var(--yellow);
+  color: var(--yellow);
+  background: linear-gradient(to top, rgba(232, 240, 0, 0.12), rgba(232, 240, 0, 0.02));
+}
+
+.tab[data-active='true']::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+
+.tabPanel {
+  min-width: 0;
+}
+
+.tabPanel[hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .tabList {
+    gap: var(--space-4);
+  }
+
+  .tab {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab::after {
+    transition: none;
+  }
+}

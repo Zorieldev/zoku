@@ -1,0 +1,435 @@
+.sidebar {
+  box-sizing: border-box;
+  position: fixed;
+  top: var(--titlebar-height);
+  left: 0;
+  height: calc(100vh - var(--titlebar-height));
+  width: var(--sidebar-width, 64px);
+  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-dark) 100%);
+  border-right: var(--border-sm) solid var(--border-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0;
+  overflow: visible;
+  z-index: 100;
+}
+
+/* Línea neón vertical coordinada con TitleBar::after */
+.sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--cyan-035) 0%,
+    transparent 35%,
+    transparent 80%,
+    var(--yellow-020) 100%
+  );
+  pointer-events: none;
+}
+
+.divider,
+.groupDivider,
+.footerDivider {
+  width: 24px;
+  height: 1px;
+  flex-shrink: 0;
+  background: var(--border-base);
+  list-style: none;
+}
+
+.divider {
+  margin: 8px auto 0;
+}
+
+.groupDivider {
+  margin: 12px auto;
+}
+
+.footerDivider {
+  margin: 0 auto 8px;
+}
+
+.nav {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mainGroups {
+  width: 100%;
+  margin: auto 0;
+  padding: 6px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.navGroup,
+.footerGroup {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.footerGroup {
+  gap: 0;
+}
+
+.navItem {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.navLink {
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: var(--border-sm) solid transparent;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition:
+    color var(--transition-hover-out),
+    background-color var(--transition-hover-out),
+    border-color var(--transition-hover-out),
+    box-shadow var(--transition-hover-out);
+}
+
+.navLink::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: var(--yellow);
+  transform: scale(0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.iconWrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.iconWrap svg {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  transition: transform var(--transition-hover-out-fast);
+}
+
+.navLink:not(.active):hover {
+  transition-duration: var(--transition-hover-in);
+  color: var(--text-primary);
+  background: var(--white-005);
+  border-color: var(--border-base);
+}
+
+.navLink:not(.active):hover .iconWrap svg {
+  transition-duration: var(--transition-hover-in);
+  transform: scale(1.06);
+}
+
+.navLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.navLink.active {
+  color: var(--text-inverse);
+  border-color: transparent;
+  box-shadow: 0 6px 18px var(--yellow-030);
+  pointer-events: none;
+  user-select: none;
+}
+
+.navLink.active.activeSection {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.navLink.active::before {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.navLink [data-part="home-fill"] {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0;
+}
+
+.navLink.active [data-part="home-fill"] {
+  fill: currentColor;
+  opacity: 1;
+}
+
+.navLink.active [data-part="compass-needle"] {
+  fill: currentColor;
+  fill-opacity: 0.22;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navLink::before {
+    transition:
+      transform 440ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 180ms ease;
+  }
+
+  .navLink.active {
+    transition:
+      color 300ms ease,
+      border-color 180ms ease,
+      box-shadow 440ms ease;
+  }
+
+  .navLink [data-part="home-fill"] {
+    transform-origin: 12px 14px;
+  }
+
+  .navLink.active [data-part="home-fill"] {
+    animation: homeFill 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .navLink [data-part="clock-min"],
+  .navLink [data-part="clock-hour"] {
+    transform-origin: 12px 12px;
+    transition: transform 520ms cubic-bezier(0.32, 0, 0.18, 1);
+  }
+
+  .navLink.active [data-part="clock-min"] {
+    transform: rotate(360deg);
+  }
+
+  .navLink.active [data-part="clock-hour"] {
+    transform: rotate(30deg);
+  }
+
+  .navLink.active [data-part="book-mid"] {
+    animation: bookPull 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navLink [data-part="book-tilt"] {
+    transform-origin: 16.7px 20.5px;
+  }
+
+  .navLink.active [data-part="book-tilt"] {
+    animation: bookLean 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navLink [data-part="history-ring"],
+  .navLink [data-part="history-hand"] {
+    transform-origin: 12px 12px;
+  }
+
+  .navLink.active [data-part="history-ring"],
+  .navLink.active [data-part="history-hand"] {
+    animation: historyRewind 520ms cubic-bezier(0.25, 0.85, 0.25, 1);
+  }
+
+  .navLink [data-part="compass-needle"] {
+    transform-origin: 12px 12px;
+  }
+
+  .navLink.active [data-part="compass-needle"] {
+    animation: compassMagnetic 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navLink [data-part="bar-1"] {
+    transform-origin: 6px 20px;
+  }
+
+  .navLink [data-part="bar-2"] {
+    transform-origin: 12px 20px;
+  }
+
+  .navLink [data-part="bar-3"] {
+    transform-origin: 18px 20px;
+  }
+
+  .navLink.active [data-part="bar-1"] {
+    animation: barLoad 340ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  }
+
+  .navLink.active [data-part="bar-2"] {
+    animation: barLoad 360ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+  }
+
+  .navLink.active [data-part="bar-3"] {
+    animation: barLoad 340ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+  }
+
+  .navLink.active [data-part="download-arrow"] {
+    animation: arrowDrop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navLink.active [data-part="download-tray"] {
+    animation: trayImpact 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navLink [data-part="gear"] {
+    transform-origin: 12px 12px;
+  }
+
+  .navLink.active [data-part="gear"] {
+    transform: rotate(180deg);
+    animation: gearTurn 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes homeFill {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bookPull {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-2.5px);
+  }
+  78% {
+    transform: translateY(0.4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes bookLean {
+  0% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  78% {
+    transform: rotate(-1.5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes historyRewind {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes compassMagnetic {
+  0% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(388deg);
+  }
+  70% {
+    transform: rotate(348deg);
+  }
+  88% {
+    transform: rotate(365deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes barLoad {
+  0% {
+    transform: scaleY(0.1);
+  }
+  70% {
+    transform: scaleY(1.08);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes arrowDrop {
+  0% {
+    opacity: 0.6;
+    transform: translateY(-3px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(2.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trayImpact {
+  0%,
+  45% {
+    transform: translateY(0);
+  }
+  68% {
+    transform: translateY(1.5px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes gearTurn {
+  0% {
+    transform: rotate(0deg);
+  }
+  75% {
+    transform: rotate(186deg);
+  }
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navLink,
+  .iconWrap svg {
+    transition: none;
+  }
+
+  .navLink:not(.active):hover .iconWrap svg {
+    transform: none;
+  }
+}

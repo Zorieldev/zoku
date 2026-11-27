@@ -1,0 +1,74 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0;
+}
+
+.fansubGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fansubChip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-dark);
+  border: var(--border-sm) solid var(--border-base);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-dim);
+  transition:
+    background-color var(--transition-hover-out-fast),
+    border-color var(--transition-hover-out-fast),
+    color var(--transition-hover-out-fast);
+  user-select: none;
+}
+
+.fansubChip:hover {
+  transition-duration: var(--transition-hover-in);
+  border-color: var(--cyan-dim);
+  background: var(--cyan-010);
+  color: var(--text-primary);
+}
+
+.fansubChip:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+.fansubChip[data-variant="principal"] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: var(--cyan-010);
+}
+
+.fansubChip[data-variant="general"] {
+  margin-top: var(--space-2);
+  border-style: dashed;
+}
+
+.fansubLead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.principalStar {
+  display: inline-flex;
+  align-items: center;
+  color: var(--yellow);
+  flex-shrink: 0;
+}
+
+.principalStar svg {
+  fill: var(--yellow-020, rgba(232, 240, 0, 0.2));
+}

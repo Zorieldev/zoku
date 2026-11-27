@@ -1,0 +1,559 @@
+/* ESTRUCTURA BASE DEL TOAST UNIFICADO (360px FIJO) */
+.card {
+  width: 360px;
+  max-width: calc(100vw - var(--space-8));
+  min-height: 72px;
+  padding: 12px 14px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-md);
+  background: var(--surface-glass, rgba(17, 21, 31, 0.95));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: var(--border-sm) solid var(--border-base);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: var(--shadow-xl);
+  overflow: visible; /* Permite que el popover contextual flote libremente hacia ARRIBA */
+  box-sizing: border-box;
+  animation: toastSlideIn var(--dur-normal) var(--ease-out) both;
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+@keyframes toastSlideIn {
+  from {
+    transform: translateY(16px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* VARIANTES VISUALES */
+.cardNotification {
+  --toast-tone: var(--green);
+  padding: 0;
+  gap: 0;
+  min-height: 70px;
+  align-items: stretch;
+  border-radius: 9px;
+  background: var(--bg-card);
+  border-color: color-mix(in srgb, var(--toast-tone) 30%, transparent);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  cursor: default;
+}
+
+.cardNotification[data-tone="info"] {
+  --toast-tone: var(--cyan);
+}
+
+.cardNotification[data-tone="warn"] {
+  --toast-tone: var(--yellow);
+}
+
+.cardNotification[data-tone="error"] {
+  --toast-tone: var(--pink);
+}
+
+.cardRating {
+  border-color: color-mix(in srgb, var(--purple) 25%, transparent);
+  box-shadow: var(--shadow-xl), var(--glow-purple);
+  cursor: pointer;
+}
+
+.cardRating:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--purple) 45%, transparent);
+  border-top-color: rgba(255, 255, 255, 0.25);
+  box-shadow: var(--shadow-xl), 0 0 32px color-mix(in srgb, var(--purple) 30%, transparent);
+}
+
+.cardRating:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+/* ÁREA DE ACCIÓN DE TARJETA COMPLETA */
+.cardActionArea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 1;
+  border-radius: var(--radius-md);
+  padding: 0;
+  margin: 0;
+}
+
+.cardActionArea:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+/* CONTENEDOR INTERNO */
+.inner {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cardNotification .inner {
+  flex: 1;
+  width: auto;
+  gap: 11px;
+  padding: 11px 12px;
+}
+
+/* MINI-CARÁTULA CINEMATOGRÁFICA (1:1.4) */
+.posterWrapper {
+  width: 40px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-dark);
+  border: var(--border-sm) solid var(--border-base);
+  overflow: hidden;
+  display: flex;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.cardNotification .posterWrapper {
+  width: 38px;
+  height: 52px;
+  border-radius: 5px;
+}
+
+.poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumbnailFallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+/* COLUMNA DE INFORMACIÓN (2 FILAS ORGANIZADAS) */
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* FILA SUPERIOR: KICKER + CONTROLES */
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.kickerBadge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: var(--weight-bold, 700);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1;
+}
+
+.kickerGreen {
+  color: var(--green);
+}
+
+.cardNotification[data-tone="info"] .kickerGreen {
+  color: var(--cyan);
+}
+
+.cardNotification[data-tone="warn"] .kickerGreen {
+  color: var(--yellow);
+}
+
+.cardNotification[data-tone="error"] .kickerGreen {
+  color: var(--pink);
+}
+
+.kickerPurple {
+  color: var(--purple);
+}
+
+.kickerDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.kickerDotGreen {
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+.cardNotification[data-tone="info"] .kickerDotGreen {
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+}
+
+.cardNotification[data-tone="warn"] .kickerDotGreen {
+  background: var(--yellow);
+  box-shadow: 0 0 6px var(--yellow);
+}
+
+.cardNotification[data-tone="error"] .kickerDotGreen {
+  background: var(--pink);
+  box-shadow: 0 0 6px var(--pink);
+}
+
+.kickerDotPurple {
+  background: var(--purple);
+  box-shadow: 0 0 6px var(--purple);
+}
+
+/* TÍTULO PRINCIPAL (ANCHO COMPLETO) */
+.title {
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 13.5px;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: var(--leading-tight, 1.3);
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+/* FILA INFERIOR: ESTADO */
+.bottomRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.statusText {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-xs, 12px);
+  color: var(--text-dim);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.splitSide {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  border-left: var(--border-sm) solid var(--border-base);
+  background: rgba(8, 9, 13, 0.55);
+  min-width: 86px;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+
+.actionPillBtn {
+  flex: 1;
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--toast-tone, var(--green));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: var(--weight-bold, 700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.actionPillBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--toast-tone, var(--green)) 16%, transparent);
+}
+
+.actionPillBtn:focus-visible {
+  outline: var(--focus-width) solid var(--cyan);
+  outline-offset: -2px;
+}
+
+.actionPillBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.statusTextRating {
+  font-family: var(--font-body);
+  font-size: var(--text-xs, 12px);
+  color: var(--purple);
+  font-weight: var(--weight-medium, 500);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* CONTROLES SUPERIORES (••• y ✕) */
+.topControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1, 4px);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.controlBtn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  color: var(--text-dim);
+  cursor: pointer;
+  position: relative;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.controlBtn:hover {
+  color: var(--text-primary);
+  background: var(--white-008);
+}
+
+.btnOptions:hover,
+.btnOptionsActive {
+  color: var(--purple);
+  background: var(--purple-020);
+}
+
+.btnClose:hover {
+  color: var(--pink);
+  background: var(--pink-020);
+}
+
+.controlBtn:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+
+/* POPOVER REFINADO PEGADO A LA DERECHA DEL TODO */
+.menuOptionsPopover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0; /* 100% rasante con el borde derecho del toast */
+  background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-card) 100%);
+  border: var(--border-sm) solid var(--border-light);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 215px;
+  z-index: var(--z-tooltip, 10000);
+  animation: popoverFlyUp var(--dur-fast) var(--ease-out) forwards;
+}
+
+/* Caret apuntando al botón de opciones (•••) */
+.menuOptionsPopover::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: var(--space-12); /* Centrado con el botón de 3 puntos (•••) */
+  border-width: 6px 6px 0 6px;
+  border-style: solid;
+  border-color: var(--bg-card) transparent transparent transparent;
+}
+
+@keyframes popoverFlyUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menuOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: var(--text-xs, 12px);
+  font-weight: var(--weight-medium, 500);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.menuOption svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.menuOption:hover,
+.menuOption:focus-visible {
+  background: color-mix(in srgb, var(--purple) 15%, transparent);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.menuOption:hover svg,
+.menuOption:focus-visible svg {
+  color: var(--purple);
+}
+
+.menuOptionMute:hover,
+.menuOptionMute:focus-visible {
+  background: color-mix(in srgb, var(--yellow) 12%, transparent);
+  color: var(--yellow);
+}
+
+.menuOptionMute:hover svg,
+.menuOptionMute:focus-visible svg {
+  color: var(--yellow);
+}
+
+/* BARRA DE PROGRESO DE ALTA PRECISIÓN */
+.progressContainer {
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.cardNotification .progressContainer {
+  left: 0;
+  right: 0;
+  border-radius: 0;
+}
+
+.progressBgNotification {
+  background: var(--green-010);
+}
+
+.progressBgRating {
+  background: var(--purple-010);
+}
+
+.progressBar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  animation-name: toastProgressCountdown;
+  animation-duration: 3500ms;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.progressBar[data-duration="0"] { animation-duration: 0ms; }
+.progressBar[data-duration="2000"] { animation-duration: 2000ms; }
+.progressBar[data-duration="2500"] { animation-duration: 2500ms; }
+.progressBar[data-duration="3000"] { animation-duration: 3000ms; }
+.progressBar[data-duration="3500"] { animation-duration: 3500ms; }
+.progressBar[data-duration="4000"] { animation-duration: 4000ms; }
+.progressBar[data-duration="5000"] { animation-duration: 5000ms; }
+.progressBar[data-duration="6000"] { animation-duration: 6000ms; }
+.progressBar[data-duration="8000"] { animation-duration: 8000ms; }
+.progressBar[data-duration="10000"] { animation-duration: 10000ms; }
+
+.progressBarNotification {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.cardNotification[data-tone="info"] .progressBgNotification {
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
+}
+
+.cardNotification[data-tone="info"] .progressBarNotification {
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+.cardNotification[data-tone="warn"] .progressBgNotification {
+  background: color-mix(in srgb, var(--yellow) 12%, transparent);
+}
+
+.cardNotification[data-tone="warn"] .progressBarNotification {
+  background: var(--yellow);
+  box-shadow: 0 0 8px var(--yellow);
+}
+
+.cardNotification[data-tone="error"] .progressBgNotification {
+  background: color-mix(in srgb, var(--pink) 12%, transparent);
+}
+
+.cardNotification[data-tone="error"] .progressBarNotification {
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
+}
+
+.progressBarRating {
+  background: var(--purple);
+  box-shadow: 0 0 8px var(--purple);
+}
+
+.isPaused .progressBar {
+  animation-play-state: paused;
+}
+
+@keyframes toastProgressCountdown {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .menuOptionsPopover {
+    animation: none;
+    transition: none;
+  }
+}

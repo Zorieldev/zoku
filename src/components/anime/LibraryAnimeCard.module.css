@@ -1,0 +1,757 @@
+.gridCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: var(--border-sm) solid var(--border-base);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateY(0);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+  animation: cardIn var(--dur-ghost) var(--ease-out) backwards;
+  animation-delay: 0.24s;
+  transition:
+    transform 0ms,
+    box-shadow var(--hud-hover-out) var(--ease-out),
+    border-color var(--hud-hover-out) var(--ease-out),
+    background-color var(--hud-hover-out) var(--ease-out);
+}
+
+.gridCard[data-instant="true"],
+.listCard[data-instant="true"] {
+  animation: none !important;
+}
+
+.gridCard:hover {
+  background: var(--surface-hover);
+  transition-duration: 0s;
+}
+
+.gridCard:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* Colores semánticos de hover y sombra por estado — idéntico a Recent e History */
+.gridCard[data-status="WATCHING"]:hover {
+  border-color: var(--yellow);
+  box-shadow: 3px 3px 0 0 var(--yellow-dim);
+}
+
+.gridCard[data-status="COMPLETED"]:hover {
+  border-color: var(--green);
+  box-shadow: 3px 3px 0 0 var(--green-dim);
+}
+
+.gridCard[data-status="PLAN_TO_WATCH"]:hover,
+.gridCard[data-status="PAUSED"]:hover {
+  border-color: var(--cyan);
+  box-shadow: 3px 3px 0 0 var(--cyan-dim);
+}
+
+.gridCard[data-status="DROPPED"]:hover {
+  border-color: var(--pink);
+  box-shadow: 3px 3px 0 0 var(--pink-dim);
+}
+
+.missingCard {
+  border-color: var(--pink-dim);
+  background: linear-gradient(180deg, var(--pink-dim2) 0%, var(--bg-card) 60%);
+}
+
+.missingCard:hover {
+  border-color: var(--pink) !important;
+  box-shadow: 3px 3px 0 0 var(--pink-dim) !important;
+}
+
+.posterFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  background: var(--bg-dark);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.posterFallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-pixel);
+  font-size: var(--text-px-xs);
+  color: var(--text-dim);
+  background: var(--bg-dark);
+  text-align: center;
+  padding: var(--space-2);
+}
+
+/* Badge de estado centrado en la parte superior del póster */
+.stateBadgeTop {
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-pixel);
+  font-size: var(--text-px-xs);
+  letter-spacing: 0.6px;
+  line-height: var(--leading-none);
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--bg-dark) 95%, var(--text-dim));
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  color: var(--text-primary);
+  border: var(--border-sm) solid var(--border-subtle);
+  pointer-events: none;
+  z-index: 3;
+  white-space: nowrap;
+}
+
+.stateBadgeTop[data-status="WATCHING"] {
+  color: var(--yellow);
+  border-color: var(--yellow-dim);
+}
+
+.stateBadgeTop[data-status="COMPLETED"] {
+  color: var(--green);
+  border-color: var(--green-dim);
+}
+
+.stateBadgeTop[data-status="PLAN_TO_WATCH"],
+.stateBadgeTop[data-status="PAUSED"] {
+  color: var(--cyan);
+  border-color: var(--cyan-dim);
+}
+
+.stateBadgeTop[data-status="DROPPED"] {
+  color: var(--pink);
+  border-color: var(--pink-dim);
+}
+
+/* Alerta carpeta faltante */
+.missingBadgeOverlay {
+  position: absolute;
+  bottom: var(--space-2);
+  left: var(--space-2);
+  right: var(--space-2);
+  background: color-mix(in srgb, var(--pink-dim2) 92%, transparent);
+  border: var(--border-sm) solid var(--pink);
+  border-radius: var(--radius-xs);
+  padding: 3px var(--space-2);
+  text-align: center;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.missingBadgeOverlay span {
+  font-family: var(--font-pixel);
+  font-size: var(--text-px-xs);
+  color: var(--pink);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* Quick Actions Bar anclado en la esquina inferior derecha del póster */
+.quickActionsBar {
+  position: absolute;
+  bottom: var(--space-2);
+  right: var(--space-2);
+  left: auto;
+  width: auto;
+  height: auto;
+  background: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--hud-hover-out) var(--ease-out);
+  z-index: 4;
+}
+
+.quickActionsBar[data-open="true"],
+.gridCard:hover .quickActionsBar,
+.gridCard:focus-visible .quickActionsBar,
+.quickActionsBar:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.optionsMenu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  transform-origin: bottom center;
+}
+
+.optionsMenu[data-open="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.88);
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    visibility 0ms linear 150ms;
+}
+
+.optionsMenu[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 0ms;
+}
+
+.optionsMenu .actionButton {
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 140ms var(--ease-out),
+    background-color var(--transition-hover-out-fast),
+    border-color var(--transition-hover-out-fast),
+    box-shadow var(--transition-hover-out-fast),
+    color var(--transition-hover-out-fast);
+}
+
+.optionsMenu[data-open="false"] .actionButton {
+  opacity: 0;
+  transform: translateY(8px) scale(0.85);
+}
+
+.optionsMenu[data-open="true"] .actionButton {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.optionsMenu[data-open="true"] .actionButton:nth-last-child(1) {
+  transition-delay: 0ms;
+}
+
+.optionsMenu[data-open="true"] .actionButton:nth-last-child(2) {
+  transition-delay: 25ms;
+}
+
+.optionsMenu[data-open="true"] .actionButton:nth-last-child(3) {
+  transition-delay: 50ms;
+}
+
+.optionsMenu[data-open="true"] .actionButton:hover,
+.optionsMenu[data-open="true"] .actionButton:focus-visible {
+  transition-delay: 0ms;
+}
+
+/* Botón de acción con touch-target de 44x44px (WCAG 2.5.5) y botón visual de 28x28px */
+.actionButton {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--bg-dark) 88%, transparent);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  color: var(--cyan);
+  transition:
+    background-color var(--transition-hover-out-fast),
+    border-color var(--transition-hover-out-fast),
+    box-shadow var(--transition-hover-out-fast),
+    color var(--transition-hover-out-fast);
+}
+
+.actionButton::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: var(--touch-target-size, 44px);
+  min-height: var(--touch-target-size, 44px);
+  z-index: -1;
+}
+
+.actionButton svg {
+  position: relative;
+  z-index: 1;
+  transition: transform var(--transition-hover-out-fast);
+}
+
+.optionsTrigger svg {
+  transition: transform 180ms var(--ease-out);
+}
+
+.actionButton:hover,
+.actionButton:focus-visible {
+  z-index: 5;
+}
+
+.actionButton:hover,
+.actionButton:focus-visible,
+.actionButton[data-active="true"] {
+  background: color-mix(in srgb, color-mix(in srgb, var(--bg-dark) 85%, var(--cyan)) 92%, transparent);
+  border-color: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan-dim);
+  color: var(--cyan);
+  transition-duration: var(--transition-hover-in);
+}
+
+.actionButton[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%) translateX(4px);
+  width: max-content;
+  white-space: nowrap;
+  line-height: 1.25;
+  padding: 3px 6px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--bg-dark) 94%, transparent);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--cyan-dim);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  color: var(--text-primary);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out),
+    visibility 0ms linear 120ms;
+  z-index: 10;
+}
+
+.dangerAction[data-tooltip]::after {
+  border-color: var(--pink-dim);
+  color: var(--pink);
+}
+
+.actionButton[data-tooltip]:hover::after,
+.actionButton[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out),
+    visibility 0ms linear 0ms;
+}
+
+.actionButton:hover svg,
+.actionButton:focus-visible svg {
+  color: var(--cyan);
+  transform: scale(1.08);
+  transition-duration: var(--transition-hover-in);
+}
+
+.optionsTrigger:hover svg,
+.optionsTrigger:focus-visible svg {
+  transition-duration: 180ms;
+}
+
+.optionsTrigger[data-active="true"] svg {
+  color: var(--cyan);
+  transform: rotate(90deg) scale(1.06);
+  transition-duration: 180ms;
+}
+
+.dangerAction {
+  color: var(--pink);
+}
+
+.dangerAction:hover,
+.dangerAction:focus-visible {
+  background: color-mix(in srgb, color-mix(in srgb, var(--bg-dark) 85%, var(--pink)) 92%, transparent);
+  border-color: var(--pink);
+  box-shadow: 0 0 6px var(--pink-dim);
+  color: var(--pink);
+}
+
+.dangerAction:hover svg,
+.dangerAction:focus-visible svg {
+  color: var(--pink);
+  transform: scale(1.08);
+}
+
+.cardFooter {
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--bg-card);
+  border-top: var(--border-sm) solid var(--border-subtle);
+  min-height: 52px;
+  justify-content: space-between;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
+  letter-spacing: 0.2px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+.gridCard:hover .cardTitle {
+  color: var(--yellow);
+}
+
+.cardMetaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+.libraryStatusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--cyan);
+  box-shadow: 0 0 4px var(--cyan-040);
+  flex-shrink: 0;
+}
+
+.libraryStatusDot[data-library="SUGGESTED"] {
+  background: var(--yellow);
+  box-shadow: 0 0 4px var(--yellow-020);
+}
+
+.libraryStatusDot[data-library="UNLINKED"],
+.libraryStatusDot[data-library="NO_FILES"] {
+  background: var(--text-dim);
+  box-shadow: none;
+}
+
+.fileCountText {
+  color: var(--text-dim);
+  font-size: var(--text-xs);
+  letter-spacing: 0.3px;
+}
+
+.typeText {
+  margin-left: auto;
+  font-size: var(--text-px-xs);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.listCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) 0 0;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: var(--border-sm) solid var(--border-base);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  min-height: 48px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
+  animation: cardIn var(--dur-ghost) var(--ease-out) backwards;
+  animation-delay: 0.24s;
+  transition:
+    background-color var(--hud-hover-out) var(--ease-out),
+    border-color var(--hud-hover-out) var(--ease-out),
+    box-shadow var(--hud-hover-out) var(--ease-out);
+}
+
+.listCard:hover {
+  background: var(--surface-hover);
+  transition-duration: 0ms;
+}
+
+.listCard:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* Colores semánticos de hover por estado en Lista */
+.listCard[data-status="WATCHING"]:hover {
+  border-color: var(--yellow);
+  box-shadow: 2px 2px 0 0 var(--yellow-dim);
+}
+
+.listCard[data-status="COMPLETED"]:hover {
+  border-color: var(--green);
+  box-shadow: 2px 2px 0 0 var(--green-dim);
+}
+
+.listCard[data-status="PLAN_TO_WATCH"]:hover,
+.listCard[data-status="PAUSED"]:hover {
+  border-color: var(--cyan);
+  box-shadow: 2px 2px 0 0 var(--cyan-dim);
+}
+
+.listCard[data-status="DROPPED"]:hover {
+  border-color: var(--pink);
+  box-shadow: 2px 2px 0 0 var(--pink-dim);
+}
+
+.listPosterFrame {
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--bg-dark);
+  border: none;
+  border-right: var(--border-sm) solid var(--border-subtle);
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.listPoster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.listContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) 0;
+}
+
+.listHeaderRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.listTitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  color: var(--text-primary);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listCard[data-status="WATCHING"]:hover .listTitle {
+  color: var(--yellow);
+}
+
+.listCard[data-status="COMPLETED"]:hover .listTitle {
+  color: var(--green);
+}
+
+.listCard[data-status="PLAN_TO_WATCH"]:hover .listTitle,
+.listCard[data-status="PAUSED"]:hover .listTitle {
+  color: var(--cyan);
+}
+
+.listCard[data-status="DROPPED"]:hover .listTitle {
+  color: var(--pink);
+}
+
+.metaChip {
+  font-family: var(--font-mono);
+  font-size: var(--text-px-xs);
+  padding: 1px 4px;
+  background: var(--border-subtle);
+  border-radius: var(--radius-xs);
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.listMetaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.statusBadge,
+.libraryBadge,
+.missingBadge,
+.fileCountBadge {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  border: var(--border-sm) solid var(--border-subtle);
+  background: var(--bg-dark);
+  color: var(--text-dim);
+  line-height: var(--leading-none);
+}
+
+/* Colores semánticos en statusBadge */
+.statusBadge[data-status="WATCHING"] {
+  color: var(--yellow);
+  background: var(--yellow-010);
+  border-color: var(--yellow-dim);
+}
+
+.statusBadge[data-status="COMPLETED"] {
+  color: var(--green);
+  background: var(--green-010);
+  border-color: var(--green-dim);
+}
+
+.statusBadge[data-status="PLAN_TO_WATCH"],
+.statusBadge[data-status="PAUSED"] {
+  color: var(--cyan);
+  background: var(--cyan-010);
+  border-color: var(--cyan-dim);
+}
+
+.statusBadge[data-status="DROPPED"] {
+  color: var(--pink);
+  background: var(--pink-010);
+  border-color: var(--pink-dim);
+}
+
+.listActions {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.listActions .optionsMenu {
+  position: absolute;
+  right: calc(100% + var(--space-1));
+  top: 50%;
+  flex-direction: row;
+  align-items: center;
+  transform-origin: right center;
+}
+
+.listActions .optionsMenu[data-open="false"] {
+  transform: translateY(-50%) translateX(8px) scale(0.9);
+}
+
+.listActions .optionsMenu[data-open="true"] {
+  transform: translateY(-50%) translateX(0) scale(1);
+}
+
+.listActions .optionsMenu[data-open="false"] .actionButton {
+  transform: translateX(6px) scale(0.88);
+}
+
+.listActions .optionsMenu[data-open="true"] .actionButton {
+  transform: translateX(0) scale(1);
+}
+
+@media (max-width: 600px) {
+  .listCard {
+    grid-template-columns: 44px 1fr;
+  }
+  .listActions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gridCard,
+  .listCard {
+    animation: none !important;
+    transition: none !important;
+  }
+  .quickActionsBar,
+  .optionsMenu,
+  .optionsMenu .actionButton,
+  .actionButton,
+  .actionButton[data-tooltip]::after,
+  .actionButton::before,
+  .actionButton svg,
+  .optionsTrigger svg,
+  .listCard::before {
+    transition: none !important;
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gridCard:nth-child(1), .listCard:nth-child(1) { animation-delay: 0.06s; }
+.gridCard:nth-child(2), .listCard:nth-child(2) { animation-delay: 0.075s; }
+.gridCard:nth-child(3), .listCard:nth-child(3) { animation-delay: 0.09s; }
+.gridCard:nth-child(4), .listCard:nth-child(4) { animation-delay: 0.105s; }
+.gridCard:nth-child(5), .listCard:nth-child(5) { animation-delay: 0.12s; }
+.gridCard:nth-child(6), .listCard:nth-child(6) { animation-delay: 0.135s; }
+.gridCard:nth-child(7), .listCard:nth-child(7) { animation-delay: 0.15s; }
+.gridCard:nth-child(8), .listCard:nth-child(8) { animation-delay: 0.165s; }
+.gridCard:nth-child(9), .listCard:nth-child(9) { animation-delay: 0.18s; }
+.gridCard:nth-child(10), .listCard:nth-child(10) { animation-delay: 0.195s; }
+.gridCard:nth-child(11), .listCard:nth-child(11) { animation-delay: 0.21s; }
+.gridCard:nth-child(12), .listCard:nth-child(12) { animation-delay: 0.225s; }
+

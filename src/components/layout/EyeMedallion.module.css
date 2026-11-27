@@ -1,0 +1,52 @@
+.eye {
+  position: relative;
+  width: var(--sidebar-width, 64px);
+  height: 100%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  --dx: 0px;
+  --dy: 0px;
+}
+
+.eyeRing {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #22d3ee 0,
+    #22d3ee 18%,
+    var(--bg-dark, #0d0f14) 38%,
+    #facc15 55%,
+    #facc15 66%,
+    #22d3ee 100%
+  );
+}
+
+.eyeLens {
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.eyeImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  user-select: none;
+  translate: var(--dx) var(--dy);
+  scale: 1.46;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eyeImg {
+    transition: translate 0.18s ease-out;
+  }
+}

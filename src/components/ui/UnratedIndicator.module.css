@@ -1,0 +1,11 @@
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-dim);
+}
+
+.indicator svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+}

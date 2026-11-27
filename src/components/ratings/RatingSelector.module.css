@@ -1,0 +1,164 @@
+.fieldset {
+  display: block;
+  container: rating-selector / inline-size;
+  inline-size: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ratingRow {
+  display: grid;
+  grid-template-columns: max-content minmax(3rem, 1fr) 28px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.rowScore {
+  min-width: 2.5rem;
+  color: var(--rating-color);
+  font-family: var(--font-rating);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.rowScore.positive { color: var(--green); }
+.rowScore.warning { color: var(--yellow); }
+.rowScore.critical { color: var(--pink); }
+
+.fluidSlider {
+  flex: 1;
+  min-width: 3rem;
+  height: var(--space-7);
+  border-radius: var(--radius-full);
+}
+
+.fluidSlider:focus-visible {
+  border-radius: var(--radius-full);
+}
+
+.clearBtn {
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--space-7);
+  align-items: center;
+  justify-content: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--text-xs);
+}
+
+.clearBtn::before,
+.stepCircle::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--touch-target-size);
+  height: var(--touch-target-size);
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+.clearBtn:hover:not(:disabled),
+.clearBtn:focus-visible:not(:disabled) {
+  background: var(--pink-010);
+  color: var(--pink);
+}
+
+.clearBtn:disabled { opacity: 0.3; cursor: not-allowed; }
+.clearBtn:focus-visible, .stepCircle:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.compactRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bigScore {
+  min-width: 3ch;
+  color: var(--rating-color);
+  font-family: var(--font-rating);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.bigScore.tonePositive { color: var(--green); }
+.bigScore.toneWarning { color: var(--yellow); }
+.bigScore.toneCritical { color: var(--pink); }
+
+.stepCircle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  padding: 0;
+  border: 1px solid var(--border-base);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.stepCircle:hover, .stepCircle:focus-visible { border-color: var(--cyan); color: var(--cyan); }
+.stepCircle:disabled { cursor: default; opacity: 0.55; }
+.stepCircle:disabled:hover { border-color: var(--border-base); color: var(--text-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .clearBtn, .stepCircle { transition: none; }
+}
+
+/* Mantiene estable la ranura de etiqueta entre categorías, incluso sin puntuación. */
+.valueGroup { display: grid; grid-template-columns: 4ch 7rem; gap: 6px; align-items: center; font-family: var(--font-heading); font-size: var(--text-base); }
+.valueGroup .rowScore, .valueGroup .bigScore { min-inline-size: 0; inline-size: 100%; text-align: right; }
+.category { display: flex; align-items: center; min-inline-size: 0; min-block-size: 22px; }
+.clearControl { grid-column: 3; }
+@container rating-selector (max-width: 240px) {
+  .ratingRow { grid-template-columns: minmax(3rem, 1fr) 28px; }
+  .valueGroup { grid-column: 1 / -1; }
+  .fluidSlider { grid-column: 1; grid-row: 2; }
+  .clearControl { grid-column: 2; grid-row: 2; }
+}
+.clearBtn > svg { flex: none; }
+.clearBtn::before { display: none; }
+
+/* Un editor contenedor puede mostrar la puntuación una sola vez junto a sus propios controles. */
+.controlsOnly { grid-template-columns: minmax(3rem, 1fr) 32px; gap: 12px; }
+.controlsOnly .fluidSlider { grid-column: 1; grid-row: 1; }
+.controlsOnly .clearControl { grid-column: 2; grid-row: 1; }
+.controlsOnly .clearBtn { inline-size: 32px; block-size: 32px; }
+@media (pointer: coarse) {
+  .fluidSlider { block-size: 44px; height: 44px; }
+  .controlsOnly { grid-template-columns: minmax(3rem, 1fr) 44px; }
+  .controlsOnly .fluidSlider, .controlsOnly .clearBtn { block-size: 44px; }
+  .controlsOnly .clearBtn { inline-size: 44px; }
+}

@@ -1,0 +1,948 @@
+/* =============================================================================
+   ZOKU · DESIGN SYSTEM — v2.1 / NEON ARCHIVE
+   Plataforma premium de anime/gaming: negro tinta dominante, lima para la
+   intención, cyan para información y verde exclusivamente para progreso.
+   Este archivo es la única fuente de verdad visual de TODA la app.
+
+   ─────────────────────────────────────────────────────────────────────────
+   CÓMO USAR ESTE ARCHIVO (guía para páginas)
+   ─────────────────────────────────────────────────────────────────────────
+   1. Toda página nueva/actualizada consume var(--*) — NUNCA valores
+      hardcodeados (hex, px sueltos, fuentes literales).
+    2. El sistema se divide en:
+       · FUNDAMENTOS        (L43-227)    colores, tipografía, espacio, shape, motion
+       · COMPONENT CONTRACTS (L229-298)  btn, pill, card, input, badge, tooltip
+       · ALPHA UTILITIES    (L300-341)   z-index y escalas de opacidad por color
+       · HUD TERMINAL       (L343-680)   patrones de vista: header pixel, tabs,
+         cards con rail, timeline diario, archivo mensual, tooltip, sello
+       · ALIASES            (L682-722)   compatibilidad --px-* / legacy v1
+   3. Regla de intención: lima (--yellow) = acción/énfasis, cyan = info/
+      navegación, verde = progreso/éxito, rosa = error/destacado, púrpura =
+      premium. Un elemento NO debe usar dos colores de intención a la vez.
+    4. Los keyframes del header HUD (titlePrintIn, titleCrtFlicker,
+      wingPopIn, ghostFlash, kickerLineIn, wingBreath...) se definen
+      LOCALMENTE en cada módulo de página (CSS Modules no comparte
+      keyframes) siguiendo el patrón que documenta este archivo (ver
+      sección HUD · ENTRADA DEL HEADER).
+    5. Iconos: siempre SVG React desde src/components/icons (stroke=currentColor,
+       aria-hidden, props size/className). Prohibido icon-fonts remotos.
+   ============================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Share+Tech+Mono&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@font-face {
+  font-family: 'Saira-Black';
+  src: url('../assets/fonts/Saira-Black.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tektur';
+  src: url('../assets/fonts/Tektur.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  /* COLOR · superficies */
+  --bg-base: #08090d;
+  --bg-dark: #0d0f14;
+  --bg-card: #13161d;
+  --bg-elevated: #1a1e27;
+  --bg-overlay: rgba(4, 5, 8, 0.82);
+  --surface-glass: rgba(19, 22, 29, 0.72);
+  --surface: var(--bg-dark);
+  --surface-hover: rgba(232, 240, 0, 0.055);
+  --border-base: rgba(225, 235, 255, 0.11);
+  --border-light: rgba(225, 235, 255, 0.17);
+  --border-subtle: rgba(225, 235, 255, 0.06);
+  --border-strong: rgba(225, 235, 255, 0.26);
+
+  /* COLOR · identidad
+     Semántica estricta de intención — un elemento usa UN solo color de
+     intención a la vez (no combinéis dos):
+     · yellow  = acción, énfasis, "lo importante" (botones primarios,
+                 títulos de página, rail de card activa)
+     · cyan    = información, navegación, datos vivos (links, tabs,
+                 kickers, timestamps, divisor de header)
+     · green   = SOLO progreso/éxito (sello FINALIZADO, marcas de visto)
+     · pink    = error, alertas, contenido destacado/sensación
+     · purple  = premium, especial, colecciones exclusivas
+     Cada color tiene su *-dim (versión oscura para bordes/fondos sobre
+     negro) y su escala alfa (--*-0XX) para tintes y glows. */
+  --yellow: #e8f000;
+  --yellow-dim: #909700;
+  --cyan: #00e5f0;
+  --cyan-dim: #007d87;
+  --cyan-dim2: #003f45;
+  --cyan-bright: #a2fbff;
+  --pink: #ff4d8d;
+  --pink-dim: #9b294f;
+  --pink-dim2: #4d1028;
+  --red: #ff3366;
+  --red-bright: #ff4777;
+  --red-deep: #e01e50;
+  --red-bevel: #8f0e2f;
+  --red-dim: rgba(255, 51, 102, 0.45);
+  --green: #65f542;
+  --green-dim: #248c31;
+  --purple: #ae6bff;
+  --purple-dim: #653a9a;
+  --purple-dim2: #2e1749;
+  --text-primary: #f2f5f9;
+  --text-dim: #a2a9b7;
+  --text-muted: #697180;
+  --text-inverse: #0b0d11;
+  --text-white: #ffffff;
+  --success: var(--green);
+  --warning: var(--yellow);
+  --error: var(--pink);
+  --info: var(--cyan);
+
+  /* TYPE · cuándo usar cada fuente:
+     --font-display   Saira-Black  → títulos grandes, marcas de agua,
+                                     sellos gigantes (impacto).
+     --font-heading   Manrope      → headings de contenido, botones UI.
+     --font-body      VT323        → lectura larga, títulos de cards,
+                                     listas (es la fuente legible por
+                                     excelencia).
+     --font-mono      Share Tech   → datos, fechas, metadatos, kickers,
+                                     IDs, números (todo lo "técnico").
+     --font-pixel     Press Start  → SOLO header de página HUD, tabs,
+                                     tooltip title, glifos/acentos. Su
+                                     uso masivo rompe la legibilidad.
+     --font-pixel-alt Tektur       → variante pixel para títulos que
+                                     necesitan legibilidad extra.
+     La escala --text-px-* está calibrada para Press Start 2P (que se
+     ve ~1.4x más grande); usarla SIEMPRE con --font-pixel. */
+  --font-display: 'Saira-Black', 'Tektur', sans-serif;
+  --font-heading: 'Manrope', sans-serif;
+  --font-rating: var(--font-heading);
+  --font-body: 'VT323', monospace;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-code: 'Share Tech Mono', monospace;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-pixel-alt: 'Tektur', sans-serif;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-px-xs: 0.625rem;
+  --text-px-sm: 0.6875rem;
+  --text-px-md: 0.75rem;
+  --text-px-lg: 0.8125rem;
+  --text-px-xl: 0.875rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+  --leading-none: 1;
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+  --tracking-tight: -0.035em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+  --tracking-wider: 0.08em;
+  --tracking-widest: 0.14em;
+
+  /* SPACING · base 4px */
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* SHAPE & DEPTH */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-full: 999px;
+  --border-sm: 1px;
+  --border-md: 1.5px;
+  --border-lg: 2px;
+  --border-xl: 3px;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.38);
+  --shadow-xl: 0 32px 72px rgba(0, 0, 0, 0.5);
+  --shadow-inner-sm: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-inner-md: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-inner-lg: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glow-yellow: 0 0 28px rgba(232, 240, 0, 0.22);
+  --glow-cyan: 0 0 28px rgba(0, 229, 240, 0.2);
+  --glow-pink: 0 0 28px rgba(255, 77, 141, 0.2);
+  --glow-green: 0 0 28px rgba(101, 245, 66, 0.2);
+  --glow-purple: 0 0 28px rgba(174, 107, 255, 0.2);
+  --shadow-btn-yellow: 0 8px 20px rgba(232, 240, 0, 0.2);
+  --shadow-btn-cyan: 0 8px 20px rgba(0, 229, 240, 0.2);
+  --shadow-btn-pink: 0 8px 20px rgba(255, 77, 141, 0.2);
+  --shadow-btn-green: 0 8px 20px rgba(101, 245, 66, 0.2);
+  --shadow-card-hover-yellow: 0 14px 36px -16px rgba(232, 240, 0, 0.65);
+  --shadow-card-hover-cyan: 0 14px 36px -16px rgba(0, 229, 240, 0.65);
+  --shadow-card-hover-pink: 0 14px 36px -16px rgba(255, 77, 141, 0.65);
+
+  /* MOTION · GHOST HOVER: entrada 0ms, salida 300ms. Nunca transition: all. */
+  --dur-instant: 0ms;
+  --dur-fast: 120ms;
+  --dur-normal: 180ms;
+  --dur-ghost: 300ms;
+  --dur-smooth: 420ms;
+  --dur-page: 560ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.2, 1.15, 0.35, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: var(--dur-fast) var(--ease-out);
+  --transition-normal: var(--dur-normal) var(--ease-out);
+  --transition-smooth: var(--dur-smooth) var(--ease-out);
+  --transition-slow: var(--dur-ghost) var(--ease-out);
+  --transition-spring: var(--dur-smooth) var(--ease-spring);
+
+  /* MOTION · GHOST HOVER (REGLA INVIOLABLE: INSTANT IN, SMOOTH OUT)
+     Al hacer hover la entrada DEBE ser instantánea (0ms) para respuesta táctil a 120fps.
+     Prohibido terminantemente delays o duraciones lentas al entrar.
+     La salida (unhover / fade-out) es la única que tiene easing suave (180ms - 400ms).
+  */
+  --transition-hover-in: 0ms;
+  --transition-hover-out-fast: var(--dur-normal) var(--ease-out);       /* 180ms para botones, chips, micro-acciones */
+  --transition-hover-out: var(--dur-ghost) var(--ease-out);             /* 300ms para filas, tabs, sub-barras */
+  --transition-hover-out-card: var(--hud-hover-out, 400ms) var(--ease-out); /* 400ms para cards y posters */
+
+  /* LAYOUT */
+  --titlebar-height: 42px;
+  --sidebar-width: 64px;
+  --page-max-width: 1480px;
+  --page-padding-y: clamp(1.75rem, 4vw, 4rem);
+  --page-padding-x: clamp(1.25rem, 4vw, 4.5rem);
+  --page-gap: var(--space-8);
+  --section-gap: var(--space-10);
+  --subsection-padding: var(--space-6);
+  --card-padding: var(--space-5);
+  --card-gap: var(--space-4);
+  --grid-gap: var(--space-4);
+  --grid-gap-sm: var(--space-3);
+  --bp-narrow: 1024px;
+  --bp-medium: 1280px;
+  --bp-wide: 1440px;
+
+  /* COMPONENT CONTRACTS */
+  --btn-height: 42px;
+  --btn-padding-x: var(--space-4);
+  --btn-padding-y: var(--space-2);
+  --btn-font-size: var(--text-sm);
+  --btn-font-family: var(--font-heading);
+  --btn-radius: var(--radius-full);
+  --btn-border-width: var(--border-sm);
+  --btn-primary-bg: var(--yellow);
+  --btn-primary-color: var(--text-inverse);
+  --btn-primary-border: var(--yellow);
+  --btn-primary-shadow: var(--shadow-btn-yellow);
+  --btn-secondary-bg: transparent;
+  --btn-secondary-color: var(--cyan);
+  --btn-secondary-border: var(--cyan-dim);
+  --btn-secondary-hover-bg: rgba(0, 229, 240, 0.08);
+  --pill-height: 36px;
+  --pill-padding-x: var(--space-4);
+  --pill-font-size: var(--text-sm);
+  --pill-font-family: var(--font-mono);
+  --pill-radius: var(--radius-full);
+  --pill-border-width: var(--border-sm);
+  --card-bg: var(--surface-glass);
+  --card-border: var(--border-base);
+  --card-radius: var(--radius-lg);
+  --input-height: 42px;
+  --input-padding-x: var(--space-3);
+  --input-font-size: var(--text-base);
+  --input-font-family: var(--font-body);
+  --input-radius: var(--radius-md);
+  --input-border-width: var(--border-sm);
+  --input-bg: var(--bg-dark);
+  --input-color: var(--text-primary);
+  --input-border: var(--border-base);
+  --input-focus-border: var(--cyan);
+
+  /* HUD POSTER MICRO & NANO SIZES */
+  --hud-poster-micro-width: 2.375rem; /* 38px */
+  --hud-poster-micro-height: 3rem; /* 48px */
+  --hud-poster-nano-width: 1.75rem; /* 28px */
+  --hud-poster-nano-height: 2.375rem; /* 38px */
+  --input-focus-shadow: 0 0 0 3px rgba(0, 229, 240, 0.16);
+  --badge-height: 24px;
+  --badge-padding-x: var(--space-2);
+  --badge-font-size: var(--text-xs);
+  --badge-font-family: var(--font-mono);
+  --badge-radius: var(--radius-full);
+  --badge-border-width: var(--border-sm);
+  --divider-height: 1px;
+  --divider-margin-y: var(--space-6);
+  --divider-tick-width: 3px;
+  --divider-tick-height: 18px;
+  --divider-line-gradient: linear-gradient(90deg, transparent, var(--border-light), transparent);
+  --tooltip-padding: var(--space-2) var(--space-3);
+  --tooltip-font-size: var(--text-sm);
+  --tooltip-font-family: var(--font-body);
+  --tooltip-radius: var(--radius-sm);
+  --tooltip-border-width: var(--border-sm);
+  --tooltip-bg: var(--bg-elevated);
+  --tooltip-color: var(--text-primary);
+  --tooltip-border: var(--border-light);
+  --tooltip-shadow: var(--shadow-lg);
+  --sb-width: 6px;
+  --sb-track-bg: transparent;
+  --sb-thumb-bg: var(--yellow-dim);
+  --sb-thumb-radius: var(--radius-full);
+  --sb-thumb-hover-bg: var(--yellow);
+  --focus-width: 2px;
+  --focus-color: var(--cyan);
+  --focus-offset: 3px;
+  --focus-ring: var(--focus-width) solid var(--focus-color);
+  --accent-line-height: 3px;
+  --accent-line-yellow: var(--yellow);
+  --accent-line-cyan: var(--cyan);
+  --accent-line-pink: var(--pink);
+  --accent-line-green: var(--green);
+
+  /* Z-INDEX & ALPHA UTILITIES */
+  --z-base: 1;
+  --z-content: 2;
+  --z-sticky: 10;
+  --z-decor: 100;
+  --z-titlebar: 220;
+  --z-overlay: 1000;
+  --z-modal: 10000;
+  --z-tooltip: 9999;
+  --z-toast: 11000;
+  --green-004: color-mix(in srgb, var(--green) 4%, transparent);
+  --green-006: color-mix(in srgb, var(--green) 6%, transparent);
+  --green-008: color-mix(in srgb, var(--green) 8%, transparent);
+  --green-010: color-mix(in srgb, var(--green) 10%, transparent);
+  --green-015: color-mix(in srgb, var(--green) 15%, transparent);
+  --green-020: color-mix(in srgb, var(--green) 20%, transparent);
+  --green-030: color-mix(in srgb, var(--green) 30%, transparent);
+  --green-035: color-mix(in srgb, var(--green) 35%, transparent);
+  --green-055: color-mix(in srgb, var(--green) 55%, transparent);
+  --green-080: color-mix(in srgb, var(--green) 80%, transparent);
+  --yellow-010: color-mix(in srgb, var(--yellow) 10%, transparent);
+  --yellow-020: color-mix(in srgb, var(--yellow) 20%, transparent);
+  --yellow-030: color-mix(in srgb, var(--yellow) 30%, transparent);
+  --yellow-035: color-mix(in srgb, var(--yellow) 35%, transparent);
+  --yellow-040: color-mix(in srgb, var(--yellow) 40%, transparent);
+  --cyan-010: color-mix(in srgb, var(--cyan) 10%, transparent);
+  --cyan-020: color-mix(in srgb, var(--cyan) 20%, transparent);
+  --cyan-035: color-mix(in srgb, var(--cyan) 35%, transparent);
+  --cyan-040: color-mix(in srgb, var(--cyan) 40%, transparent);
+  --pink-010: color-mix(in srgb, var(--pink) 10%, transparent);
+  --pink-020: color-mix(in srgb, var(--pink) 20%, transparent);
+  --pink-030: color-mix(in srgb, var(--pink) 30%, transparent);
+  --pink-055: color-mix(in srgb, var(--pink) 55%, transparent);
+  --purple-010: color-mix(in srgb, var(--purple) 10%, transparent);
+  --purple-020: color-mix(in srgb, var(--purple) 20%, transparent);
+  --purple-030: color-mix(in srgb, var(--purple) 30%, transparent);
+  --purple-055: color-mix(in srgb, var(--purple) 55%, transparent);
+  --white-002: color-mix(in srgb, #fff 2%, transparent);
+  --white-003: color-mix(in srgb, #fff 3%, transparent);
+  --white-005: color-mix(in srgb, #fff 5%, transparent);
+  --white-008: color-mix(in srgb, #fff 8%, transparent);
+  --white-012: color-mix(in srgb, #fff 12%, transparent);
+
+  /* ── HUD TERMINAL · sistema visual de la app ──────────────────────────
+     Patrón de vista estándar (validado en History): encabezado pixel con
+     kicker + corchetes tipográficos, navegación temporal en bloques,
+     tarjetas de lectura rápida con rail lateral, marca de agua de bloque
+     y sello de estado. TODA página nueva debe reproducir este lenguaje.
+
+     ESTRUCTURA DE PÁGINA ESTÁNDAR (receta):
+     1. .page          → ancho min(100%, --page-max-width), padding
+                         --page-padding-y/x, box-sizing: border-box,
+                         animación pageIn (--dur-page).
+     2. .pageHeader    → flex space-between con el título a la izquierda
+                         y las acciones/tabs a la derecha; ::after con
+                         --hud-header-divider como línea de base.
+     3. .titleUnit     → kicker + título:  kicker ARRIBA, título DEBAJO.
+     4. Contenido      → consumir --hud-card-*, --hud-day-*, --hud-month-*,
+                         --hud-tooltip-*, --hud-stamp-* según el patrón
+                         que exponga la vista (timeline / grid / tabla). */
+
+  /* Encabezado de página: kicker (micro-etiqueta) + título pixel.
+     Kicker: texto corto en MAYÚSCULAS, mono, tracking widest, color cyan,
+     flanqueado por dos líneas (--hud-kicker-line-*) que se dibujan de
+     adentro hacia afuera. Describe la sección: "REGISTRO DE ACTIVIDAD". */
+  --hud-kicker-color: var(--cyan);
+  --hud-kicker-font: var(--font-mono);
+  --hud-kicker-size: var(--text-xs);
+  --hud-kicker-weight: var(--weight-regular);
+  --hud-kicker-line-height: var(--leading-tight);
+  --hud-kicker-track: var(--tracking-widest);
+  --hud-kicker-transform: uppercase;
+  --hud-kicker-gap: var(--space-2);
+  --hud-kicker-line-color: var(--cyan-dim);
+  --hud-kicker-line-width: var(--space-3);
+  --hud-kicker-line-thickness: 1px;
+
+  /* Título de página: ÚNICO uso de --font-pixel en el header. Color lima
+     con sombra dura 3px --yellow-dim (efecto pixel-retro). Acompañado de
+     --hud-wing-* (corchetes [ ]) y --hud-ghost-* (eco fantasma). */
+  --hud-title-font: var(--font-pixel);
+  --hud-title-size: clamp(1.1rem, 1.8vw, 1.45rem);
+  --hud-title-color: var(--yellow);
+  --hud-title-weight: var(--weight-regular);
+  --hud-title-line-height: var(--leading-none);
+  --hud-title-track: var(--tracking-wider);
+  --hud-title-shadow: 2px 2px 0 var(--yellow-dim);
+
+  /* Corchetes tipográficos [ ] que flanquean el título: glifos en la
+     MISMA fuente pixel (no formas dibujadas con bordes), color cyan,
+     glow con text-shadow. Tamaño 0.8em del título, centrados vertical-
+     mente. Aparecen 1s después de la carga y luego "respiran" (pulso
+     de opacidad en loop infinito). */
+  --hud-wing-font: var(--font-pixel);
+  --hud-wing-size: calc(var(--hud-title-size) * 0.8);
+  --hud-wing-color: var(--cyan);
+  --hud-wing-weight: var(--weight-regular);
+  --hud-wing-line-height: var(--leading-none);
+  --hud-wing-glow: 0 0 8px var(--cyan-040), 0 0 14px var(--cyan-020);
+
+  /* Fantasma de título: copia aria-hidden del glifo con color transpa-
+     rente que solo pinta ecos de sombra (órbita de 2px). Entra 1.1s y
+     flashea con la rampa 0-40% oculto, 40-50% aparece, 50-60% desapa-
+     rece, 60-100% reposo. */
+  --hud-ghost-shift: 2px;
+  --hud-ghost-echo-near: var(--yellow-020);
+  --hud-ghost-echo-far: var(--yellow-010);
+
+  /* Separador del encabezado: gradiente horizontal que muere hacia los
+     bordes; la franja central es cyan (información), los hombros son
+     borde base. Se aplica como background de un ::after de 1px. */
+  --hud-header-divider: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-base) 15%,
+    var(--cyan-dim) 50%,
+    var(--border-base) 85%,
+    transparent 100%
+  );
+  --hud-header-divider-height: 1px;
+
+  /* ENTRADA DEL HEADER (coreografía estándar, delays sobre load):
+     0.05s  kicker (scan izquierda→derecha) + líneas flanqueantes
+     0.1s   título en bloque (titlePrintIn: print clip-path + bloom)
+     0.45s  corchetes (wingPopIn + wingBreath 2.8s en loop)
+     0.5s   fantasma (ghostFlash 1.6s linear, loop; ecos estáticos,
+            sin órbita — no animar text-shadow en loop) + flicker CRT
+            (titleCrtFlicker 4s steps, loop)
+     Los keyframes se definen localmente en cada página: pageIn, revealIn,
+     kickerLineIn, titlePrintIn, titleCrtFlicker, wingPopIn, wingBreath,
+     ghostFlash, tabIn, fadeIn, sectionIn, cardIn (ver History.module.css
+     como referencia de implementación). */
+
+  /* Selector de vista (tabs): fila de botones pixel sin fondo; el activo
+     es lima y lleva un subrayado cyan que crece (scaleX 0→1). */
+  --hud-tab-font: var(--font-pixel);
+  --hud-tab-size: var(--text-px-xs);
+  --hud-tab-track: var(--tracking-wide);
+  --hud-tab-color: var(--text-dim);
+  --hud-tab-color-hover: var(--text-primary);
+  --hud-tab-color-active: var(--yellow);
+  --hud-tab-padding: var(--space-1) var(--space-2);
+  --hud-tab-indicator-color: var(--cyan);
+  --hud-tab-indicator-height: 2px;
+  --hud-tab-indicator-inset-x: var(--space-1);
+  --hud-tab-indicator-offset: -2px;
+  --hud-tab-gap: var(--space-1);
+
+  /* Cabecera de bloque temporal (timeline por días): barra full-width con
+     fondo dark y borde inferior base. Label pixel lima + fecha mono dim
+     a la izquierda, conteo de episodios a la derecha. */
+  --hud-day-header-height: 2.75rem;
+  --hud-day-header-padding: var(--space-3);
+  --hud-day-gap: var(--space-2);
+  --hud-day-radius: var(--radius-lg);
+  --hud-day-label-color: var(--yellow);
+  --hud-day-label-font: var(--font-pixel);
+  --hud-day-label-size: var(--text-px-sm);
+  --hud-day-label-line-height: var(--leading-none);
+  --hud-day-label-transform: uppercase;
+  --hud-day-date-color: var(--text-dim);
+  --hud-day-date-font: var(--font-mono);
+  --hud-day-date-size: var(--text-xs);
+  --hud-day-date-line-height: var(--leading-normal);
+  --hud-day-date-padding: 1px var(--space-2);
+  --hud-day-date-bg: var(--surface-glass);
+  --hud-day-date-border: var(--border-base);
+  --hud-day-date-border-width: 1px;
+  --hud-day-date-radius: var(--radius-sm);
+  --hud-day-date-transform: capitalize;
+  --hud-day-count-color: var(--text-muted);
+  --hud-day-count-font: var(--font-mono);
+  --hud-day-count-size: var(--text-xs);
+  --hud-day-count-line-height: var(--leading-none);
+  --hud-day-count-strong-color: var(--cyan);
+  --hud-day-count-strong-size: var(--text-sm);
+  --hud-day-count-strong-margin-right: var(--space-1);
+  --hud-day-bg: var(--bg-dark);
+  --hud-day-border: var(--border-base);
+
+  /* Tarjetas de lectura rápida (episodios / entradas):
+     poster 3.25rem + contenido + tiempo. Estado base: fondo card, borde
+     1px base, radio md. Hover: tinte lima --surface-hover, borde lima,
+     shadow dura 2px 2px --yellow-dim y rail lateral lima de 2px (::before).
+     La variante compacta (timeline diario) usa --hud-card-height-sm /
+     --hud-card-poster-width-sm. */
+  --hud-card-bg: var(--bg-card);
+  --hud-card-hover-bg: var(--surface-hover);
+  --hud-card-border: var(--border-base);
+  --hud-card-hover-border: var(--yellow);
+  --hud-card-height: 4.5rem;
+  --hud-card-height-sm: 3.5rem;
+  --hud-card-poster-width: 3.25rem;
+  --hud-card-poster-width-sm: 2.5rem;
+  --hud-card-poster-bg: var(--bg-dark);
+  --hud-card-radius: var(--radius-md);
+  --hud-card-rail-width: 2px;
+  --hud-card-rail-color: var(--yellow);
+  --hud-card-shadow-hover: 3px 3px 0 0 var(--yellow-dim);
+  --hud-card-shadow-hover-yellow: 3px 3px 0 0 var(--yellow-dim);
+  --hud-card-shadow-hover-green: 3px 3px 0 0 var(--green-dim);
+  --hud-card-shadow-hover-cyan: 3px 3px 0 0 var(--cyan-dim);
+  --hud-card-shadow-hover-pink: 3px 3px 0 0 var(--pink-dim);
+  --hud-card-title-font: var(--font-body);
+  --hud-card-title-size: var(--text-lg);
+  --hud-card-title-weight: var(--weight-medium);
+  --hud-card-title-line-height: var(--leading-tight);
+  --hud-card-meta-font: var(--font-mono);
+  --hud-card-meta-size: var(--text-xs);
+  --hud-card-meta-color: var(--cyan);
+  --hud-card-meta-gap: var(--space-2);
+  --hud-card-meta-margin-top: var(--space-1);
+  --hud-card-time-font: var(--font-mono);
+  --hud-card-time-size: var(--text-sm);
+  --hud-card-time-color: var(--cyan);
+  --hud-card-time-weight: var(--weight-bold);
+  --hud-card-side-padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  --hud-card-binge-font: var(--font-mono);
+  --hud-card-binge-size: var(--text-px-xs);
+  --hud-card-binge-color: var(--text-dim);
+  --hud-card-binge-opacity: 0.7;
+  --hud-card-binge-margin-top: var(--space-1);
+
+  /* Estado completado: el verde aparece SOLO aquí (progreso/éxito).
+     Borde base 1px --green-030; la variante -solid (2px --green-055)
+     se usa en posters y cards de rango completo. Rail verde, hover con
+     shadow dura verde y borde --green. El sello (--hud-stamp-*) flota
+     sobre la card. */
+  --hud-complete-border: var(--green-030);
+  --hud-complete-border-solid: var(--green-055);
+  --hud-complete-border-hover: var(--green);
+  --hud-complete-border-width: var(--border-lg);
+  --hud-complete-bg-gradient: linear-gradient(135deg, var(--surface) 60%, var(--green-006));
+  --hud-complete-bg-gradient-hover: linear-gradient(
+    135deg,
+    var(--surface-hover) 60%,
+    var(--green-010)
+  );
+  --hud-complete-rail-color: var(--green);
+  --hud-complete-shadow-hover: 2px 2px 0 0 var(--green-dim);
+  --hud-complete-mark-color: var(--green);
+  --hud-complete-mark-border: var(--green-030);
+  --hud-complete-mark-radius: var(--radius-sm);
+  --hud-complete-mark-font: var(--font-mono);
+  --hud-complete-mark-size: var(--text-px-xs);
+  --hud-complete-mark-gap: 3px;
+  --hud-complete-meta-color: var(--green);
+  --hud-complete-range-font: var(--font-body);
+  --hud-complete-range-size: var(--text-sm);
+  --hud-complete-range-color: var(--text-muted);
+  --hud-complete-range-max-width: 260px;
+  --hud-complete-count-opacity: 0.8;
+  --hud-complete-badge-bg: var(--green);
+  --hud-complete-badge-color: var(--text-inverse);
+  --hud-complete-badge-size: 1rem;
+  --hud-complete-badge-font-size: var(--text-xs);
+  --hud-complete-badge-radius: var(--radius-full);
+  --hud-complete-badge-offset: var(--space-1);
+
+  /* Marca de agua de bloque (número de mes / año): glifo gigante
+     --font-display en --white-005, alineado al final del bloque, detrás
+     del contenido (z-index -1). Se escala con container queries:
+     font-size: min(100cqh, 45cqw, var(--hud-watermark-size)) y el
+     contenedor requiere container-type: size + inset: 0. */
+  --hud-watermark-font: var(--font-display);
+  --hud-watermark-color: var(--white-005);
+  --hud-watermark-size: clamp(7rem, 17vw, 13rem);
+  --hud-watermark-align-x: flex-end;
+  --hud-watermark-padding-x: var(--space-4);
+
+  /* Rail de mes / agrupación temporal: grid [rail 12rem | contenido].
+     Rail: fondo dark, nombre de mes display 2xl text-primary (contenido,
+     no acción), año mono sm lima, estadísticas mono dim con números body
+     xl cyan; un barrido cyan horizontal cruza la base del rail al entrar. */
+  --hud-month-rail-width: 12rem;
+  --hud-month-bg: var(--bg-card);
+  --hud-month-border: var(--border-base);
+  --hud-month-radius: var(--radius-lg);
+  --hud-month-rail-bg: var(--bg-dark);
+  --hud-month-rail-divider: var(--border-base);
+  --hud-month-name-font: var(--font-display);
+  --hud-month-name-size: var(--text-2xl);
+  --hud-month-name-color: var(--text-primary);
+  --hud-month-year-font: var(--font-mono);
+  --hud-month-year-size: var(--text-sm);
+  --hud-month-year-color: var(--yellow);
+  --hud-month-stats-font: var(--font-mono);
+  --hud-month-stats-size: var(--text-base);
+  --hud-month-stats-color: var(--text-dim);
+  --hud-month-stats-strong-font: var(--font-body);
+  --hud-month-stats-strong-size: var(--text-xl);
+  --hud-month-stats-strong-color: var(--cyan);
+  --hud-month-sweep: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--cyan) 14%, transparent),
+    transparent
+  );
+
+  /* Posters de bloque: miniaturas 4rem × 5.75rem en grid auto-fill.
+     Borde 1px base + radio md + fondo dark; la completada lleva borde
+     2px --green-055 SOBRE la imagen (no el contenedor, para que el
+     radio coincida) y box-sizing: border-box. En hover la imagen baja
+     a 0.78 de opacidad. */
+  --hud-poster-width: 4rem;
+  --hud-poster-height: 5.75rem;
+  --hud-poster-bg: var(--bg-dark);
+  --hud-poster-border: var(--border-base);
+  --hud-poster-radius: var(--radius-md);
+  --hud-poster-hover-opacity: 0.78;
+  --hud-poster-complete-border: var(--green-055);
+  --hud-poster-gap: var(--space-3);
+
+  /* Tooltip HUD: panel elevado con borde cyan-dim de 1.5px y radius md.
+     Título pixel xs lima con shadow dura 1px (hasta 3 líneas line-clamp),
+     summary mono xs cyan, lista de episodios mono xs dim con filas
+     separadas por divisores base. Ancho fit-content entre
+     --hud-tooltip-width (mín) y --hud-tooltip-max-width (máx, acotado a
+     20rem): un título largo no estira el panel — el strong corta con "…"
+     y las filas se acomodan a este máximo. El alto es libre (sin scroll
+     interno); en móvil el panel pasa a full-width. */
+  --hud-tooltip-width: 15.5rem;
+  --hud-tooltip-max-width: min(20rem, calc(100vw - var(--space-6)));
+  --hud-tooltip-padding: var(--space-2);
+  --hud-tooltip-bg: var(--bg-elevated);
+  --hud-tooltip-border: var(--cyan-dim);
+  --hud-tooltip-border-width: var(--border-md);
+  --hud-tooltip-radius: var(--radius-md);
+  --hud-tooltip-gap: var(--space-2);
+  --hud-tooltip-shadow: var(--shadow-xl);
+  --hud-tooltip-title-font: var(--font-pixel);
+  --hud-tooltip-title-size: var(--text-px-xs);
+  --hud-tooltip-title-weight: var(--weight-regular);
+  --hud-tooltip-title-line-height: var(--leading-relaxed);
+  --hud-tooltip-title-color: var(--yellow);
+  --hud-tooltip-title-shadow: 1px 1px 0 var(--yellow-dim);
+  --hud-tooltip-summary-font: var(--font-mono);
+  --hud-tooltip-summary-size: var(--text-xs);
+  --hud-tooltip-summary-color: var(--cyan);
+  --hud-tooltip-list-gap: var(--space-1);
+  --hud-tooltip-list-padding-top: var(--space-2);
+  --hud-tooltip-list-border: var(--border-sm) solid var(--border-base);
+  --hud-tooltip-list-font: var(--font-mono);
+  --hud-tooltip-list-size: var(--text-xs);
+  --hud-tooltip-list-color: var(--text-dim);
+  --hud-tooltip-list-line-height: var(--leading-snug);
+  --hud-tooltip-row-gap: var(--space-2);
+  --hud-tooltip-row-padding: var(--space-1) 0;
+  --hud-tooltip-row-font: var(--font-mono);
+  --hud-tooltip-row-size: var(--text-xs);
+  --hud-tooltip-row-divider-width: var(--border-sm);
+  --hud-tooltip-row-divider-color: var(--border-base);
+  --hud-tooltip-row-separator-color: var(--cyan-dim);
+  --hud-tooltip-row-strong-color: var(--cyan);
+  --hud-tooltip-row-strong-weight: var(--weight-bold);
+  --hud-tooltip-row-time-color: var(--text-primary);
+
+  /* Sello de estado (FINALIZADO / COMPLETADA): glifo display gigante en
+     verde al 30%, flotando sobre el bloque (absolute, detrás del texto
+     visible). Animación fadeInOut 5s en loop. Variante -sm para cards. */
+  --hud-stamp-font: var(--font-display);
+  --hud-stamp-color: var(--green-030);
+  --hud-stamp-size: clamp(3.5rem, 4vw, 5.5rem);
+  --hud-stamp-size-sm: clamp(2.8rem, 3.2vw, 4.5rem);
+  --hud-stamp-anim: fadeInOut 5s ease-in-out infinite;
+  --hud-stamp-offset-x: 50px;
+
+  /* Estados vacíos: card centrada (min-height 18rem) con borde DASHED
+     base y radius lg, glifo pixel lima (sin fondo), título heading xl
+     y texto body dim. El glifo usa la misma fuente del header para
+     mantener la voz del sistema. */
+  --hud-empty-bg: var(--bg-card);
+  --hud-empty-border: var(--border-base);
+  --hud-empty-border-style: dashed;
+  --hud-empty-radius: var(--radius-lg);
+  --hud-empty-min-height: 18rem;
+  --hud-empty-padding: var(--space-8);
+  --hud-empty-margin-top: var(--space-7);
+  --hud-empty-color: var(--text-primary);
+  --hud-empty-glyph-color: var(--yellow);
+
+  /* Listas HUD contenidas con scroll */
+  --hud-list-max-height: 10rem;
+  --hud-empty-glyph-font: var(--font-pixel);
+  --hud-empty-glyph-size: var(--text-3xl);
+  --hud-empty-title-font: var(--font-heading);
+  --hud-empty-title-size: var(--text-xl);
+  --hud-empty-title-margin: var(--space-3) 0 0;
+  --hud-empty-text-font: var(--font-body);
+  --hud-empty-text-size: var(--text-base);
+  --hud-empty-text-color: var(--text-dim);
+  --hud-empty-text-margin: var(--space-2) 0 0;
+
+  /* Entrada en cascada: stagger de 0.03s entre cards de una lista que
+     entran al hacer scroll (los posters de bloque usan 0.01s). Hover
+     ghost de cards: entrada 0ms, salida 400ms (background/border/shadow)
+     — NUNCA transition: all. */
+  --hud-stagger-step: 0.03s;
+  --hud-hover-out: 400ms;
+
+  /* Micro-acciones de card (Recent): botones pixel compactos y badges de
+     estado (DISPONIBLE, REPRODUCIR, VISTO, PENDIENTE, FINAL...).
+     Tipografía pixel (Press Start) con escala base de 7px: por debajo
+     (6px) el texto informativo de los chips es prácticamente ilegible a
+     resolución nativa. Los chips FINAL incrustados en texto usan la
+     variante sm (6px) porque acompañan, no son el contenido. */
+  --hud-action-font-size: 0.4375rem; /* 7px */
+  --hud-action-font-size-sm: 0.375rem; /* 6px */
+  --hud-action-letter-spacing: 0.5px;
+  --hud-action-gap: var(--space-1); /* 4px */
+  --hud-action-gap-lg: 0.375rem; /* 6px — gap interno de TODOS los chips de acción/estado (todos llevan icono) */
+  --hud-action-radius: var(--radius-sm);
+  /* Padding propio de los chips FINAL incrustados en texto (finalEpBadge):
+     NO usan --hud-action-height (romperían la lectura
+     del texto en el que van embebidos). */
+  --hud-action-padding-tighter: 0.125rem 0.3125rem; /* 2px 5px */
+  /* Chip FINAL (Recent, Schedule, EpisodeList - Opción 4A Red Glass Neón):
+     Píldora ergonómica con radio completo, tipografía Manrope bold calibrada a 10px,
+     texto rojo neón luminoso con fondo translúcido y micro-borde suave (WCAG 2.2 AA: 4.8:1). */
+  --badge-final-font: var(--font-heading);
+  --badge-final-font-size: 0.625rem; /* 10px */
+  --badge-final-weight: var(--weight-black); /* 800 */
+  --badge-final-letter-spacing: 0.06em;
+  --badge-final-color: var(--red-bright);
+  --badge-final-bg: rgba(255, 71, 119, 0.12);
+  --badge-final-bg-solid: #1c0810;
+  --badge-final-border: 1px solid rgba(255, 71, 119, 0.4);
+  --badge-final-border-solid: 1px solid rgba(255, 71, 119, 0.6);
+  --badge-final-padding: 0.1875rem 0.4375rem 0.125rem 0.4375rem; /* 3px 7px 2px 7px */
+  --badge-final-radius: var(--radius-full);
+  /* Altura fija de los chips de estado/acción de las cards de episodio
+     (RECIENTES: DISPONIBLE, REPRODUCIR, VISTO, REPRODUCIENDO, PENDIENTE,
+     DESCARGANDO) y de las cards del HORARIO (YA EMITIDO, FINALIZADO,
+     SIN FECHA, cuenta regresiva): garantiza que los chips midan
+     exactamente lo mismo. NO heredan esta altura los chips FINAL/
+     scheduleEp (badges incrustados en texto, con padding propio).
+     24px = cumplimiento WCAG 2.2 2.5.8 (Target Size Minimum). */
+  --hud-action-height: 1.5rem; /* 24px */
+  --touch-target-size: 44px; /* WCAG 2.5.5 Target Size Enhanced */
+
+  /* Selector de días del horario (Recent): botones de 7 columnas con
+     badge circular de conteo. El día actual se marca con una pestaña
+     cyan que sobresale por ENCIMA del botón (--hud-today-tab-*). */
+  --hud-day-btn-min-height: 3.25rem; /* 52px */
+  --hud-day-btn-count-size: 1.125rem; /* 18px */
+  --hud-day-btn-name-size: 0.4375rem; /* 7px */
+  --hud-today-tab-width: 1.5rem; /* 24px */
+  --hud-today-tab-height: 0.375rem; /* 6px */
+
+  /* Chip EP del horario (Recent): el número de episodio sobre el poster
+     usa Saira-Black (legible a tamaño chico; Press Start era ilegible
+     para números). El sub-badge FINAL sigue en pixel. */
+  --hud-schedule-ep-font: var(--font-display);
+  --hud-schedule-ep-size: var(--text-sm);
+  --hud-schedule-ep-track: 0.02em;
+
+  /* Dropdown del filtro fansub (Recent): panel y opciones. */
+  --hud-dropdown-radius: var(--radius-md);
+  --hud-dropdown-border: var(--cyan-dim);
+  --hud-dropdown-bg: var(--bg-card);
+  --hud-dropdown-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6); /* contenida y oscura: las sombras hover de cards (blur 36px saturado) hacen jank en WebView2 al repintarse con cada hover de opción */
+  --hud-dropdown-z: var(--z-sticky);
+  --hud-dropdown-option-radius: var(--radius-sm);
+  --hud-dropdown-max-height: 19rem; /* ~7 opciones; el panel scrollea solo */
+
+  /* Controles y grillas de Recent (filtro fansub, horario, spinners). */
+  --hud-select-height: 2.125rem; /* 34px */
+  --hud-select-min-width: 9.375rem; /* 150px */
+  --hud-schedule-grid-min: 12.5rem; /* 200px */
+  --hud-schedule-grid-min-md: 11.25rem; /* 180px */
+  --hud-schedule-grid-min-sm: 10rem; /* 160px */
+  --hud-spinner-mini-size: 0.625rem; /* 10px */
+  --hud-spinner-size: 1.75rem; /* 28px */
+
+  /* Grillas y overlays de Library (HUD v2.1) */
+  --hud-library-grid-min: 9.25rem; /* 148px - alta densidad de poster */
+  --hud-library-local-grid-min: 17.5rem; /* 280px - carpetas locales */
+  --hud-library-overlay: rgba(4, 5, 8, 0.86); /* overlay de alto contraste sobre poster */
+
+  /* LEGACY ALIASES · mantienen vivas las pantallas en migración */
+  --px-dark: var(--bg-dark);
+  --px-card: var(--bg-card);
+  --px-border: var(--border-base);
+  --px-yellow: var(--yellow);
+  --px-yellow-dim: var(--yellow-dim);
+  --px-pink: var(--pink);
+  --px-pink-dim: var(--pink-dim);
+  --px-pink-dim2: var(--pink-dim2);
+  --px-cyan: var(--cyan);
+  --px-cyan-dim: var(--cyan-dim);
+  --px-cyan-dim2: var(--cyan-dim2);
+  --px-cyan-bright: var(--cyan-bright);
+  --px-green: var(--green);
+  --px-green-dim: var(--green-dim);
+  --px-purple: var(--purple);
+  --px-purple-dim: var(--purple-dim);
+  --px-purple-dim2: var(--purple-dim2);
+  --px-gray: var(--text-muted);
+  --px-text: var(--text-primary);
+  --px-text-dim: var(--text-dim);
+  /* --primary-color: era la lima de acción de la v1. Componentes legacy
+     (AnimeCard, AnimeCardExt, Configuration, BackButton, ScrollToTopButton,
+     ConfirmModal y el scrollbar global) todavía la referencian; se mapea a
+     cyan (info/navegación) para que el texto/ícono blanco sea legible. */
+  --primary-color: var(--cyan);
+  /* --background-color: fondo legacy v1 (era --px-dark), aún usado por el
+     track del scrollbar global en App.css. */
+  --background-color: var(--bg-dark);
+  /* --px-border-dim (Modal) y --font-term (Discover): se referenciaban sin
+     definición desde su introducción; se mapean a borde tenue y fuente mono. */
+  --px-border-dim: var(--border-subtle);
+  --font-term: var(--font-mono);
+  --font-vt: var(--font-body);
+  --font-text: var(--font-mono);
+  /* --clip-* (esquinas chamfered): se definen en App.css, la única
+     excepción a este archivo como fuente de verdad. */
+  --tx-fast: var(--transition-fast);
+  --tx-normal: var(--transition-normal);
+  --tx-smooth: var(--transition-smooth);
+  --tx-pixel: var(--transition-fast);
+
+  /* PlaybackStatusBar (tarjeta de telemetría del reproductor externo) */
+  --playback-dock-height: var(--space-16);
+  --playback-dock-bg: var(--bg-card);
+  --playback-dock-border: var(--border-base);
+  --playback-dock-radius: 0;
+  --playback-cover-width: var(--space-24);
+  --playback-progress-track: var(--border-base);
+  --playback-progress-fill: var(--green);
+  --playback-stop-color: #f04444;
+  --playback-action-size: 2.25rem;
+  --playback-button-radius: 0;
+  --playback-action-radius: 0;
+}
+
+@keyframes zoku-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+@keyframes zoku-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* KEYFRAMES DEL PATRÓN HUD (referencia de implementación)
+   Se definen localmente en cada módulo de página (CSS Modules no
+   comparte keyframes); esta es la especificación canónica para que
+   todas las páginas reproduzcan la misma coreografía:
+
+   pageIn         entrada de página      translateY(8px)→0, opacity, --dur-page
+   revealIn       kicker (scan)          0.4s, delay 0.05s (scaleY/opacity)
+   kickerLineIn   líneas del kicker      0.3s, delays 0.18s/0.26s (scaleX→1)
+   titlePrintIn   título (bloque)        0.3s print clip-path izq→der + bloom
+                                          de glow, delay 0.1s (sin letra por
+                                          letra; opción infinita: flicker)
+   titleCrtFlicker latido CRT del título 4s steps(1,end), delay 0.5s
+                                          (parpadeo 0.55 + salto ±0.75*--crt-shift
+                                          + eco cyan por frame)
+   wingPopIn      corchetes              0.3s scale 0.5→1.2→1, delay 0.45s/0.52s
+   wingBreath     respiro de corchetes   2.8s opacity loop, delays 0.85s/0.92s
+   ghostFlash     latido del fantasma    1.6s linear, delay 0.5s (ecos
+                                          estáticos; NO definir ghostOrbit:
+                                          text-shadow en loop repinta ~5/s)
+   tabIn          indicador de tab       420ms scaleX 0→1
+   fadeInOut      sello de estado        5s opacity loop
+   sectionIn / cardIn / slideInRight / fadeUpIn / sweepIn / numGlowIn
+                  entradas de contenido (ver History.module.css). */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Escala personal de puntuación: medios sobrios, altos vivos y dorado reservado al 10. */
+:root {
+  --rating-terrible: #ED5F68;
+  --rating-awful: #E2706B;
+  --rating-bad: #D97B6F;
+  --rating-weak: #D18C60;
+  --rating-mediocre: #B9A17D;
+  --rating-acceptable: #A6A69C;
+  --rating-solid: #80AAD6;
+  --rating-standout: #2DCBB0;
+  --rating-excellent: #54FA78;
+  --rating-masterpiece: #FFE16B;
+}
+
+/* Reinicia en cada límite para evitar herencias de puntuación en contenedores anidados o vacíos. */
+[data-rating] {
+  --rating-color: var(--text-muted);
+  --rating-accent: var(--rating-color);
+  --rating-badge-bg: color-mix(in srgb, var(--rating-color) 7%, var(--bg-card));
+  --rating-badge-text: var(--rating-color);
+}
+[data-rating='terrible'] { --rating-color: var(--rating-terrible); }
+[data-rating='awful'] { --rating-color: var(--rating-awful); }
+[data-rating='bad'] { --rating-color: var(--rating-bad); }
+[data-rating='weak'] { --rating-color: var(--rating-weak); }
+[data-rating='mediocre'] { --rating-color: var(--rating-mediocre); }
+[data-rating='acceptable'] { --rating-color: var(--rating-acceptable); }
+[data-rating='solid'] { --rating-color: var(--rating-solid); }
+[data-rating='standout'] { --rating-color: var(--rating-standout); }
+[data-rating='excellent'] { --rating-color: var(--rating-excellent); }
+[data-rating='masterpiece'] { --rating-color: var(--rating-masterpiece); }

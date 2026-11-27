@@ -1,0 +1,6 @@
+.score { display: inline-block; min-inline-size: 4ch; font-family: var(--font-rating); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; text-align: right; }
+.summary { display: inline-grid; grid-template-columns: 1em max-content; align-items: center; justify-content: center; gap: var(--space-1); max-inline-size: 100%; font-family: var(--font-rating); font-size: var(--rating-summary-size, 18px); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+.score, .summary { color: var(--rating-color); }
+.star { display: block; inline-size: 1em; block-size: 1em; }
+.value { min-inline-size: 0; text-align: center; }
+.empty { grid-template-columns: 1em; color: var(--text-dim); }

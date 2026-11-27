@@ -1,0 +1,195 @@
+.titleBar {
+  box-sizing: border-box;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--titlebar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: var(--z-titlebar);
+  background: var(--bg-card);
+  user-select: none;
+  -webkit-app-region: drag;
+}
+
+/* Línea inferior sutil que inicia después de la zona de 64px del ojo */
+.titleBar::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--sidebar-width, 64px);
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--cyan-035) 0%,
+    var(--border-base) 35%,
+    var(--border-base) 80%,
+    var(--yellow-020) 100%
+  );
+  pointer-events: none;
+}
+
+.titleBar[data-brandless="true"]::after {
+  left: 0;
+}
+
+.brandRail {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  -webkit-app-region: drag;
+}
+
+.brandEye {
+  width: var(--sidebar-width, 64px);
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.brandCopy {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-left: var(--space-3);
+  min-width: 0;
+}
+
+.brandName {
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-black);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brandPrefix {
+  color: var(--text-primary);
+}
+
+.brandSuffix {
+  color: var(--yellow);
+}
+
+.brandTooltip {
+  -webkit-app-region: no-drag;
+}
+
+.appVersion {
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-dim);
+  letter-spacing: var(--tracking-wide);
+  white-space: nowrap;
+}
+
+.controls {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+
+.controlTooltip,
+.controlTooltip > div {
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+}
+
+.controlButton {
+  position: relative;
+  appearance: none;
+  border: none;
+  width: 46px;
+  height: 100%;
+  background: transparent;
+  color: var(--text-dim);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-hover-out-fast),
+    color var(--transition-hover-out-fast);
+  outline: none;
+  -webkit-app-region: no-drag;
+}
+
+.controlButton svg {
+  width: 13px;
+  height: 13px;
+  transition: transform var(--transition-hover-out-fast);
+}
+
+.controls[data-hoverable="true"] .controlButton:hover {
+  transition-duration: var(--transition-hover-in);
+  color: var(--text-primary);
+  background: var(--white-005);
+}
+
+.controls[data-hoverable="true"] .closeBtn:hover {
+  transition-duration: var(--transition-hover-in);
+  background: var(--red-deep);
+  color: var(--text-white);
+}
+
+.controlButton[data-active="true"] svg {
+  transform: scale(0.9);
+}
+
+.controlButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+  z-index: 5;
+}
+
+.titleBar[data-window-inactive="true"] .brandName,
+.titleBar[data-window-inactive="true"] .brandEye,
+.titleBar[data-window-inactive="true"] .appVersion,
+.titleBar[data-window-inactive="true"] .controlButton {
+  opacity: 0.68;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controlButton,
+  .controlButton svg {
+    transition: none;
+  }
+
+  .controlButton[data-active="true"] svg {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .brandName {
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .controlButton {
+    width: 42px;
+  }
+}
+
+@media (max-width: 420px) {
+  .appVersion {
+    display: none;
+  }
+
+  .brandCopy {
+    margin-left: var(--space-2);
+  }
+}

@@ -1,0 +1,102 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 14rem;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: var(--border-sm) solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-hover-out-fast),
+    background-color var(--transition-hover-out-fast);
+}
+
+.trigger:hover:not(:disabled) {
+  transition-duration: var(--transition-hover-in);
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.trigger:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.trigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.trigger > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  border: var(--border-sm) solid var(--border-light);
+  border-radius: var(--radius-full);
+  padding: 2px var(--space-2);
+  color: var(--text-dim);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.badge[data-supported='true'] {
+  color: var(--cyan);
+  border-color: var(--cyan-dim);
+  background: var(--cyan-010);
+}
+
+.chevron {
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.menu {
+  position: fixed;
+  z-index: var(--z-modal, 1000);
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: var(--border-sm) solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  font: var(--text-base) / var(--leading-normal) var(--font-heading);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
+.option[data-highlighted='true'] {
+  background: var(--surface-hover);
+  outline: 1px solid var(--border-strong);
+  outline-offset: -1px;
+}
+
+.option[aria-selected='true'] > span:first-child {
+  color: var(--yellow);
+  font-weight: var(--weight-semibold);
+}

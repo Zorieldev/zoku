@@ -1,0 +1,131 @@
+/* Pestaña delgada superior derecha (D12 · Upper-Right Slim Tab),
+   anclada al borde derecho bajo la zona del título y comprimida hacia la pared en :active. */
+.edgeAnchor {
+  position: fixed;
+  right: 0;
+  top: calc(var(--titlebar-height) + 66px);
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--space-1) 0;
+  pointer-events: none;
+}
+
+.backButton {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 40px;
+  padding: 0 0 0 2px;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-elevated) 92%, transparent),
+    color-mix(in srgb, var(--bg-dark) 94%, transparent)
+  );
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-light);
+  border-right: none;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+  opacity: 0.88;
+  transform-origin: right center;
+  transition:
+    width 220ms var(--ease-out),
+    height 220ms var(--ease-out),
+    background 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    color 180ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.icon {
+  flex-shrink: 0;
+  transform: translateX(1px) scale(0.92);
+  transition: transform 220ms var(--ease-out);
+}
+
+/* Hover y foco suaves: expansión hacia la izquierda con acento cyan contenido */
+.edgeAnchor:hover .backButton,
+.backButton:focus-visible {
+  width: 38px;
+  height: 40px;
+  padding: 0;
+  opacity: 1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cyan) 18%, var(--bg-elevated)),
+    color-mix(in srgb, var(--cyan) 8%, var(--bg-dark))
+  );
+  border-color: var(--cyan);
+  box-shadow: inset 1px 1px 0 rgba(162, 251, 255, 0.16);
+  color: var(--cyan-bright);
+}
+
+.edgeAnchor:hover .backButton .icon,
+.backButton:focus-visible .icon {
+  transform: translateX(-2px) scale(1);
+}
+
+.backButton:active {
+  transform-origin: right center;
+  transform: scaleX(0.92) scaleY(0.96);
+  transition-duration: 90ms;
+}
+
+.backButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (hover: none) {
+  .backButton {
+    width: var(--touch-target-size);
+    height: var(--touch-target-size);
+    opacity: 0.96;
+    color: var(--cyan);
+    border-color: var(--cyan-dim);
+  }
+
+  .icon {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .backButton {
+    animation: backArcEnter var(--dur-normal) var(--ease-out) backwards;
+  }
+}
+
+@keyframes backArcEnter {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 0.88;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backButton,
+  .icon {
+    transition: none;
+  }
+
+  .backButton:active,
+  .edgeAnchor:hover .backButton .icon,
+  .backButton:focus-visible .icon {
+    transform: none;
+  }
+}

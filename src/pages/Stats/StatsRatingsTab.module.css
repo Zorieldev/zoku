@@ -1,0 +1,131 @@
+.ratingsOverview {
+  display: grid;
+  grid-template-columns: minmax(195px, 0.75fr) minmax(0, 2fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.averageScore {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: linear-gradient(135deg, var(--bg-dark) 50%, var(--pink-010));
+  border: var(--border-sm) solid var(--pink-030);
+  border-left: 3px solid var(--pink);
+  border-radius: var(--radius-sm);
+}
+
+.averageScore > strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  color: var(--pink);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-none);
+  white-space: nowrap;
+  text-shadow: 0 0 18px var(--pink-020);
+}
+
+.scoreStar {
+  align-self: center;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.averageScore small {
+  font-size: var(--text-md);
+  color: var(--text-dim);
+}
+
+.ratingKpis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+.ratedStatusList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.ratedStatusPill {
+  --pill-color: var(--text-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  border: var(--border-sm) solid color-mix(in srgb, var(--pill-color) 40%, transparent);
+  background: color-mix(in srgb, var(--pill-color) 10%, transparent);
+  color: var(--pill-color);
+  font-size: var(--text-xs);
+}
+
+.ratedStatusPill[data-status='COMPLETED'] {
+  --pill-color: var(--green);
+}
+
+.ratedStatusPill[data-status='WATCHING'] {
+  --pill-color: var(--yellow);
+}
+
+.ratedStatusPill[data-status='PAUSED'] {
+  --pill-color: var(--cyan);
+}
+
+.ratedStatusPill[data-status='DROPPED'] {
+  --pill-color: var(--pink);
+}
+
+.histogram {
+  min-width: 0;
+}
+
+.histogramCaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 1000px) {
+  .ratingsOverview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .averageScore {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-4);
+  }
+
+  .averageScore > strong {
+    grid-row: 1 / 3;
+    font-size: var(--text-3xl);
+  }
+
+  .averageScore > span:first-child {
+    grid-column: 2;
+  }
+
+  .averageScore .ratingKpis {
+    grid-column: 2;
+  }
+
+  .averageScore > details {
+    grid-column: 1 / -1;
+  }
+}

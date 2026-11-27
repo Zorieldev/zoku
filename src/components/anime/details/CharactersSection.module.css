@@ -1,0 +1,12 @@
+.nameTooltip {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nameTooltip > div:first-child {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}

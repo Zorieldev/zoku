@@ -1,0 +1,315 @@
+.row {
+  --episode-tone: var(--text-dim);
+  --episode-control-size: 28px;
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--episode-control-size) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 3px 6px;
+  border: var(--border-sm) solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--bg-dark) 30%, transparent);
+  color: var(--text-primary);
+  transition:
+    background-color var(--transition-hover-out),
+    border-color var(--transition-hover-out),
+    box-shadow var(--transition-hover-out);
+}
+
+.row[data-state='tagNotAired'] {
+  border-style: dashed;
+}
+.row[data-state='tagDownloaded'],
+.row[data-state='tagDownloading'] {
+  --episode-tone: var(--cyan);
+  border-color: var(--cyan-dim);
+}
+.row[data-state='tagWatched'] {
+  --episode-tone: var(--green);
+  border-color: var(--green-dim);
+}
+.row[data-state='playing'] {
+  --episode-tone: var(--yellow);
+  border-color: var(--yellow-dim);
+  background: color-mix(in srgb, var(--yellow) 10%, color-mix(in srgb, var(--bg-dark) 30%, transparent));
+}
+.playable {
+  cursor: pointer;
+}
+.selectable {
+  cursor: context-menu;
+}
+.row:hover {
+  border-color: var(--episode-tone);
+  background: color-mix(in srgb, var(--bg-card) 50%, transparent);
+  transition-duration: var(--dur-instant);
+}
+.row.selected,
+.row.selected:hover {
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 12%, color-mix(in srgb, var(--bg-dark) 30%, transparent));
+}
+
+.playable:hover,
+.playable:has(.numberButton:focus-visible) {
+  border-color: var(--yellow);
+  background: color-mix(in srgb, var(--yellow) 10%, color-mix(in srgb, var(--bg-card) 45%, transparent));
+  box-shadow: 0 0 12px rgba(232, 240, 0, 0.08);
+}
+
+.playable:hover .fileName,
+.playable:has(.numberButton:focus-visible) .fileName {
+  color: var(--text-primary);
+}
+
+.playable:hover .number,
+.playable:has(.numberButton:focus-visible) .number {
+  background: var(--yellow);
+  color: var(--text-inverse);
+}
+
+.playable:hover .numberText,
+.playable:has(.numberButton:focus-visible) .numberText {
+  opacity: 0;
+  transform: scale(0.75);
+}
+
+.playable:hover .playCue,
+.playable:has(.numberButton:focus-visible) .playCue {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.row:focus-visible,
+.row button:focus-visible,
+.status:focus-visible,
+.fileName:focus-visible {
+  outline: var(--border-lg) solid var(--cyan);
+  outline-offset: var(--space-1);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: var(--episode-control-size);
+  height: var(--episode-control-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--episode-tone);
+  color: var(--text-inverse);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-black);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--transition-hover-out-fast),
+    color var(--transition-hover-out-fast);
+}
+
+.numberButton {
+  cursor: pointer;
+}
+
+.numberText,
+.playCue {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.playCue {
+  opacity: 0;
+  transform: scale(0.75);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.status {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--episode-tone);
+}
+.status svg {
+  flex-shrink: 0;
+}
+.fileTooltip {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.fileTooltip > div {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.fileName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 12px);
+  line-height: var(--leading-normal);
+}
+.finalBadge {
+  flex-shrink: 0;
+  padding: 1px var(--space-1-5, 6px);
+  border: var(--border-sm) solid var(--border-strong);
+  border-radius: var(--radius-full);
+  color: var(--text-dim);
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-normal);
+}
+.rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+}
+.ratingButton {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 24px;
+  padding: 2px 6px;
+  border: var(--border-sm) solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--rating-color);
+  font-family: var(--font-rating);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-hover-out-fast),
+    border-color var(--transition-hover-out-fast);
+}
+.ratingButton > svg { display: block; flex: none; }
+.ratingButton > span { display: block; }
+.ratingButton:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+  transition-duration: var(--dur-instant);
+}
+.noRating {
+  color: var(--text-dim);
+  line-height: 24px;
+  font-size: var(--text-sm);
+}
+.action {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--episode-control-size);
+  height: var(--episode-control-size);
+  padding: 0;
+  border: var(--border-sm) solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-hover-out-fast),
+    color var(--transition-hover-out-fast),
+    transform var(--transition-hover-out-fast);
+}
+.downloadAction {
+  border-color: var(--cyan-dim);
+  color: var(--cyan);
+}
+.downloadAction:hover {
+  background: var(--cyan);
+  color: var(--text-inverse);
+}
+.action:hover {
+  transition-duration: var(--dur-instant);
+}
+.action:active,
+.ratingButton:active {
+  transform: scale(0.95);
+}
+.equalizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-0-5);
+  width: 16px;
+  height: 16px;
+}
+.equalizer span {
+  width: var(--border-xl);
+  height: 75%;
+  background: currentColor;
+  animation: equalize 800ms ease-in-out infinite alternate;
+}
+.equalizer span:nth-child(2) {
+  animation-delay: -300ms;
+}
+.equalizer span:nth-child(3) {
+  animation-delay: -600ms;
+}
+.spinner {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: var(--border-lg) solid var(--cyan-dim);
+  border-top-color: var(--cyan);
+  border-radius: var(--radius-full);
+  animation: spin 1s linear infinite;
+}
+@keyframes equalize {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 640px) {
+  .row {
+    gap: var(--space-2);
+  }
+  .rating {
+    min-width: 0;
+  }
+  .ratingButton {
+    padding-inline: var(--space-1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .number,
+  .numberText,
+  .playCue,
+  .action,
+  .ratingButton {
+    transition: none;
+  }
+  .equalizer span,
+  .spinner {
+    animation: none;
+  }
+}

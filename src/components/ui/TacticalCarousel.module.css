@@ -1,0 +1,106 @@
+.carouselWrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: var(--space-2) 0;
+}
+
+.scrollTrack {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: var(--space-2) var(--space-4);
+  user-select: none;
+}
+
+.carouselWrap .scrollTrack > * {
+  flex: 0 0 var(--carousel-card-width, 180px);
+  width: var(--carousel-card-width, 180px);
+  max-width: var(--carousel-card-width, 180px);
+}
+
+.scrollTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollTrack:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 34px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  background: var(--bg-card);
+  border: var(--border-sm) solid var(--border-light);
+  color: var(--cyan);
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 2px 2px 0 0 var(--border-base);
+  transition:
+    opacity var(--transition-hover-out-fast),
+    background-color var(--transition-hover-out-fast),
+    border-color var(--transition-hover-out-fast),
+    color var(--transition-hover-out-fast),
+    transform var(--transition-hover-out-fast);
+}
+
+.carouselWrap:hover .navBtn,
+.carouselWrap:focus-within .navBtn {
+  opacity: 0.85;
+  pointer-events: auto;
+}
+
+.navBtn[data-hidden="true"] {
+  display: none;
+}
+
+.navBtnLeft {
+  left: var(--space-2);
+}
+
+.navBtnRight {
+  right: var(--space-2);
+}
+
+.navBtn:hover {
+  opacity: 1 !important;
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: var(--text-inverse);
+  box-shadow: 2px 2px 0 0 var(--cyan-dim);
+  transform: translateY(-50%) scale(1.05);
+  transition-duration: var(--transition-hover-in);
+}
+
+.navBtn:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollTrack {
+    scroll-behavior: auto !important;
+  }
+  .navBtn {
+    transition: none !important;
+    transform: translateY(-50%) !important;
+  }
+}

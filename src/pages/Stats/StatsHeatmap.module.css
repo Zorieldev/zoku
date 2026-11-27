@@ -1,0 +1,548 @@
+.heatmapCard {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(0, 229, 240, 0.08), transparent 55%),
+    var(--bg-card);
+  border: var(--border-lg) solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.heatmapCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--yellow) 0%, var(--cyan) 50%, transparent 92%);
+  pointer-events: none;
+}
+
+.heatmapTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.heatmapTitleGroup {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.heatmapTitle {
+  font-family: var(--font-pixel);
+  font-size: var(--text-px-xs);
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 var(--yellow-dim);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.heatmapMetaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.heatmapMeta {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+
+.heatmapMeta strong {
+  color: var(--text-primary);
+}
+
+.streakBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  border: var(--border-sm) solid var(--border-base);
+  background-color: var(--bg-dark);
+  color: var(--text-dim);
+}
+
+.streakBadge strong {
+  font-weight: var(--weight-bold);
+}
+
+.streakBadge[data-streak="current"] {
+  border-color: var(--yellow-dim);
+  background-color: var(--yellow-010);
+}
+
+.streakBadge[data-streak="current"] strong {
+  color: var(--yellow);
+}
+
+.streakBadge[data-streak="longest"] {
+  border-color: var(--cyan-dim);
+  background-color: var(--cyan-010);
+}
+
+.streakBadge[data-streak="longest"] strong {
+  color: var(--cyan);
+}
+
+.heatmapScrollWrap {
+  width: 100%;
+  overflow-x: auto;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-dark);
+  border: var(--border-sm) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+}
+
+/* Scrollbar táctico */
+.heatmapScrollWrap::-webkit-scrollbar {
+  height: var(--sb-width);
+}
+
+.heatmapScrollWrap::-webkit-scrollbar-track {
+  background: var(--sb-track-bg);
+}
+
+.heatmapScrollWrap::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: var(--sb-thumb-radius);
+}
+
+.heatmapBody {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: max-content;
+}
+
+.heatmapDayLabels {
+  display: grid;
+  grid-template-rows: repeat(7, 11px);
+  gap: 2px;
+  padding-top: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  user-select: none;
+}
+
+.heatmapDayLabel {
+  display: flex;
+  align-items: center;
+  height: 11px;
+  line-height: 1;
+}
+
+.heatmapMonths {
+  display: flex;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  gap: var(--space-1);
+}
+
+.heatmapMonth {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.heatmapMonthLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  height: 1rem;
+  user-select: none;
+}
+
+.heatmapCols {
+  display: flex;
+  gap: 2px;
+}
+
+.heatmapCol {
+  display: grid;
+  grid-template-rows: repeat(7, 11px);
+  gap: 2px;
+}
+
+.heatmapCell {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
+  border: var(--border-sm) solid var(--border-subtle);
+  transition: transform var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+  outline: none;
+}
+
+.heatmapCell:hover,
+.heatmapCell:focus-visible {
+  border-color: var(--text-primary);
+  transform: scale(1.15);
+  transition-duration: var(--transition-hover-in);
+}
+
+.heatmapCell[data-selected="true"] {
+  outline: var(--border-md) solid var(--yellow);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.heatmapCellHidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Niveles de intensidad */
+.heatmapCell[data-level="0"] {
+  background-color: color-mix(in srgb, var(--bg-dark) 90%, transparent);
+  border-color: color-mix(in srgb, var(--border-subtle) 50%, transparent);
+}
+
+.heatmapCell[data-level="1"] {
+  background-color: color-mix(in srgb, var(--cyan) 25%, var(--bg-dark));
+  border-color: color-mix(in srgb, var(--cyan) 35%, transparent);
+}
+
+.heatmapCell[data-level="2"] {
+  background-color: color-mix(in srgb, var(--cyan) 50%, var(--bg-dark));
+  border-color: color-mix(in srgb, var(--cyan) 60%, transparent);
+}
+
+.heatmapCell[data-level="3"] {
+  background-color: color-mix(in srgb, var(--cyan) 80%, var(--bg-dark));
+  border-color: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan-020);
+}
+
+.heatmapCell[data-level="4"] {
+  background-color: var(--cyan);
+  border-color: var(--cyan-bright);
+  box-shadow: 0 0 8px var(--cyan-040);
+}
+
+/* Indicadores de racha en las celdas — distintos entre sí y sincronizados con la leyenda */
+.heatmapCell[data-streak="current"] {
+  border-color: var(--yellow);
+}
+
+.heatmapCell[data-streak="longest"] {
+  border-color: var(--cyan);
+}
+
+.heatmapCell[data-streak="both"] {
+  border-color: var(--yellow);
+  box-shadow: inset 0 0 0 1px var(--cyan);
+}
+
+.dayDrillDown {
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-dark);
+  border: var(--border-sm) solid var(--border-light);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dayDrillHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dayDrillTitle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.dayDrillTitle strong {
+  color: var(--yellow);
+  text-transform: capitalize;
+}
+
+.dayDrillTitle span {
+  color: var(--cyan);
+  font-size: var(--text-xs);
+}
+
+.dayDrillClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  border: var(--border-sm) solid var(--border-base);
+  border-radius: var(--radius-xs);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.dayDrillClose:hover {
+  border-color: var(--cyan);
+  color: var(--text-primary);
+  transition-duration: var(--transition-hover-in);
+}
+
+.dayDrillClose:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.daySeriesList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.daySeriesChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-xs);
+  border: var(--border-sm) solid var(--border-base);
+  border-left: var(--border-lg) solid var(--yellow);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.daySeriesStatus {
+  --chip-status: var(--yellow);
+  padding: 1px var(--space-1-5, 6px);
+  border-radius: var(--radius-xs);
+  border: var(--border-sm) solid color-mix(in srgb, var(--chip-status) 45%, transparent);
+  background: color-mix(in srgb, var(--chip-status) 10%, transparent);
+  color: var(--chip-status);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.daySeriesStatus[data-status="COMPLETED"] {
+  --chip-status: var(--green);
+}
+
+.daySeriesStatus[data-status="PAUSED"] {
+  --chip-status: var(--cyan);
+}
+
+.daySeriesStatus[data-status="PLAN_TO_WATCH"] {
+  --chip-status: var(--text-dim);
+}
+
+.daySeriesStatus[data-status="DROPPED"] {
+  --chip-status: var(--pink);
+}
+
+.daySeriesChip[data-status="COMPLETED"] {
+  border-left-color: var(--green);
+}
+
+.daySeriesChip[data-status="PAUSED"] {
+  border-left-color: var(--cyan);
+}
+
+.daySeriesChip[data-status="DROPPED"] {
+  border-left-color: var(--pink);
+}
+
+.daySeriesChip:hover {
+  border-color: var(--cyan);
+  background: var(--surface-hover);
+  transition-duration: var(--transition-hover-in);
+}
+
+.daySeriesChip:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.daySeriesTitle {
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daySeriesMeta {
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.dayDrillEmpty {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+.heatmapFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding-top: var(--space-2);
+  border-top: var(--border-sm) solid var(--border-subtle);
+}
+
+.heatmapLegend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.heatmapLegendLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+.clickHint {
+  margin-left: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.heatmapLegendCell {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.heatmapLegendCell[data-level="0"] {
+  background-color: color-mix(in srgb, var(--bg-dark) 90%, transparent);
+  border: var(--border-sm) solid var(--border-subtle);
+}
+
+.heatmapLegendCell[data-level="1"] {
+  background-color: color-mix(in srgb, var(--cyan) 25%, var(--bg-dark));
+}
+
+.heatmapLegendCell[data-level="2"] {
+  background-color: color-mix(in srgb, var(--cyan) 50%, var(--bg-dark));
+}
+
+.heatmapLegendCell[data-level="3"] {
+  background-color: color-mix(in srgb, var(--cyan) 80%, var(--bg-dark));
+}
+
+.heatmapLegendCell[data-level="4"] {
+  background-color: var(--cyan);
+}
+
+.streakKeyList {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+.streakKeyItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.streakSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: var(--border-sm) solid transparent;
+  background-color: color-mix(in srgb, var(--cyan) 22%, var(--bg-dark));
+}
+
+.streakSwatch[data-streak="current"] {
+  border-color: var(--yellow);
+}
+
+.streakSwatch[data-streak="longest"] {
+  border-color: var(--cyan);
+}
+
+.streakSwatch[data-streak="both"] {
+  border-color: var(--yellow);
+  box-shadow: inset 0 0 0 1px var(--cyan);
+}
+
+/* Contenido del micro-panel de Tooltip */
+.tooltipContent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+}
+
+.tooltipCount {
+  color: var(--cyan);
+  font-weight: var(--weight-bold);
+}
+
+.tooltipDate {
+  color: var(--text-dim);
+}
+
+.tooltipStreak {
+  color: var(--cyan);
+  font-size: var(--text-xs);
+}
+
+.tooltipStreak[data-streak="current"],
+.tooltipStreak[data-streak="both"] {
+  color: var(--yellow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heatmapCell {
+    transition: none;
+  }
+}
+
+.heatmapCell:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--space-0-5);
+}

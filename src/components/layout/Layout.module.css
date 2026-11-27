@@ -1,0 +1,141 @@
+.layout {
+  box-sizing: border-box;
+  height: 100vh;
+  background-color: var(--px-dark);
+  color: var(--px-text);
+  position: relative;
+  overflow: hidden;
+  padding-top: var(--titlebar-height);
+}
+
+.main {
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--titlebar-height));
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.playbackSlot {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  z-index: 61;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-normal) var(--ease-out);
+}
+
+.playbackSlotExpanded {
+  grid-template-rows: 1fr;
+}
+
+.playbackSlotInner {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out);
+}
+
+.playbackSlotExpanded .playbackSlotInner {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.playbackSlotSettled .playbackSlotInner {
+  overflow: visible;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playbackSlot,
+  .playbackSlotInner {
+    transition: none;
+  }
+}
+
+.backdropHost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.content {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  z-index: 2;
+  overflow-anchor: none;
+}
+
+:global(.is-drag-scrolling) {
+  scroll-behavior: auto;
+  user-select: none;
+  cursor: grabbing !important;
+  overflow-anchor: none !important;
+}
+
+:global(.is-drag-scrolling) a,
+:global(.is-drag-scrolling) button,
+:global(.is-drag-scrolling) [role="button"] {
+  pointer-events: none !important;
+}
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 68% 48% at 14% 0%, color-mix(in srgb, var(--cyan) 8%, transparent) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 92%, color-mix(in srgb, var(--purple) 6%, transparent) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 60% at 50% -10%, var(--white-005) 0%, transparent 70%);
+  opacity: 0.9;
+}
+
+:global(hr) {
+  border: none;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--px-border) 15%,
+    var(--px-cyan-dim) 50%,
+    var(--px-border) 85%,
+    transparent 100%
+  );
+  margin: 1.5rem 0;
+}
+
+.notificationStack {
+  position: fixed;
+  right: var(--space-6);
+  bottom: calc(var(--space-6) + var(--playback-occupied-height, 0px));
+  z-index: var(--z-toast, 11000);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+  align-items: flex-end;
+  pointer-events: none;
+  transform: translateY(0);
+  transition: transform var(--dur-normal) var(--ease-out);
+}
+
+.notificationStack > * {
+  pointer-events: auto;
+  transition:
+    transform var(--dur-smooth) var(--ease-out),
+    opacity var(--dur-smooth);
+}
