@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatLastUpdated } from '../../../utils/dateFormat';
+import { getDetectedFansubs } from '../../../utils/fileParsing';
 import { normalizeFolderIdentity } from '../../../utils/folderIdentity';
 import styles from '../../../pages/AnimeDetails.module.css';
 import Tooltip from '../../ui/Tooltip';
@@ -197,12 +198,46 @@ export function AnimeSidebar({
   }, [isLinked, persistedFolderName, hasPhysicalLinkedFolder, physicalLinkedFolderName, t]);
 
   const folderFileCount = hasPhysicalLinkedFolder ? linkedFolder?.files?.length || 0 : 0;
+  const isOfflineLinkedFolder = isLinked && !hasPhysicalLinkedFolder;
+  const hasLinkedLocalContext = folderFileCount > 0 || isOfflineLinkedFolder;
+  const explicitTorrentFansub =
+    typeof mainAnime.torrentSourceFansub === 'string' && mainAnime.torrentSourceFansub.trim()
+      ? mainAnime.torrentSourceFansub.trim()
+      : null;
+
+  const detectedLocalFansubs = useMemo(() => {
+    if (!hasLinkedLocalContext) return [];
+    return getDetectedFansubs(
+      hasPhysicalLinkedFolder ? linkedFolder?.files : [],
+      persistedFolderName || physicalLinkedFolderName,
+    );
+  }, [
+    hasLinkedLocalContext,
+    hasPhysicalLinkedFolder,
+    linkedFolder?.files,
+    persistedFolderName,
+    physicalLinkedFolderName,
+  ]);
+
+  const fansubDisplayName = useMemo(() => {
+    if (hasLinkedLocalContext) {
+      if (detectedLocalFansubs.length > 0) return detectedLocalFansubs.join(', ');
+      if (explicitTorrentFansub) return explicitTorrentFansub;
+      return null;
+    }
+    return effectiveTorrentFansub || t('pages.animeDetails.sidebar.noFansub');
+  }, [
+    hasLinkedLocalContext,
+    detectedLocalFansubs,
+    explicitTorrentFansub,
+    effectiveTorrentFansub,
+    t,
+  ]);
 
   const hasApiIdentity =
     Number.isInteger(Number(mainAnime.malId || mainAnime.mal_id)) &&
     Number(mainAnime.malId || mainAnime.mal_id) > 0;
 
-  const fansubDisplayName = effectiveTorrentFansub || t('pages.animeDetails.sidebar.noFansub');
   const aliasDisplayName = mainAnime.torrentAlias || t('pages.animeDetails.sidebar.noAlias');
 
   const lastSyncText = useMemo(() => {
@@ -550,17 +585,21 @@ export function AnimeSidebar({
                 label: t('pages.animeDetails.sidebar.folderLabel'),
                 value: folderDisplayName,
               },
-              {
-                id: 'fansub',
-                label: t('pages.animeDetails.sidebar.fansubLabel'),
-                value: fansubDisplayName,
-              },
+              fansubDisplayName
+                ? {
+                    id: 'fansub',
+                    label: t('pages.animeDetails.sidebar.fansubLabel'),
+                    value: fansubDisplayName,
+                  }
+                : null,
               {
                 id: 'alias',
                 label: t('pages.animeDetails.sidebar.aliasLabel'),
                 value: aliasDisplayName,
               },
-            ].map(({ id, label, value }) => (
+            ]
+              .filter(Boolean)
+              .map(({ id, label, value }) => (
               <div
                 className={`${styles.mgmtRow} ${id === 'alias' ? styles.mgmtAlias : ''}`}
                 key={id}

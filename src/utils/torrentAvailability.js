@@ -95,13 +95,21 @@ export function getBatchEpisodeTorrentAvailability(
   episodes.forEach(({ anime, stored }) => {
     const animeId = anime.malId || anime.mal_id;
     if (!candidatesByAnime.has(animeId)) {
+      const combinedSynonyms = Array.from(
+        new Set(
+          [
+            ...(Array.isArray(stored?.synonyms) ? stored.synonyms : []),
+            ...(Array.isArray(anime.synonyms) ? anime.synonyms : []),
+          ].filter(Boolean),
+        ),
+      );
       candidatesByAnime.set(animeId, buildTorrentMatchCandidates({
         torrentSearchTerm: stored?.torrentSearchTerm,
         torrentAlias: stored?.torrentAlias,
         torrentTitle: stored?.torrentTitle,
-        animeTitleRomaji: anime.title,
-        animeTitleEnglish: anime.title_english || null,
-        synonyms: stored?.synonyms || anime.synonyms || [],
+        animeTitleRomaji: anime.title || stored?.title || null,
+        animeTitleEnglish: anime.title_english || stored?.title_english || null,
+        synonyms: combinedSynonyms,
       }));
     }
   });
@@ -115,29 +123,43 @@ export function getBatchEpisodeTorrentAvailability(
       const itemsForFeed = typeof getItemsForFansub === 'function'
         ? getItemsForFansub(assignedFansub)
         : (Array.isArray(episodeTorrentItems) ? episodeTorrentItems : torrentItems);
+      const safeItems = Array.isArray(itemsForFeed) ? itemsForFeed : [];
       const torrentsByEp = new Map();
-      (itemsForFeed || []).forEach((item) => {
+      const feedSigParts = [];
+      safeItems.forEach((item) => {
+        feedSigParts.push(item.title || item.guid || item.link || '');
         const detectedEp = extractEpisodeNumber(item.title, []);
         if (detectedEp === null) return;
         if (!torrentsByEp.has(detectedEp)) torrentsByEp.set(detectedEp, []);
         torrentsByEp.get(detectedEp).push(item);
       });
-      indexedTorrentsByFeed.set(feedKey, torrentsByEp);
+      indexedTorrentsByFeed.set(feedKey, {
+        torrentsByEp,
+        itemsForFeed: safeItems,
+        feedSig: feedSigParts.join('||'),
+      });
     }
 
-    const relevantTorrents = indexedTorrentsByFeed.get(feedKey)?.get(ep) || [];
+    const feedEntry = indexedTorrentsByFeed.get(feedKey);
+    const relevantTorrents = feedEntry?.torrentsByEp.get(ep) || [];
     const candidates = candidatesByAnime.get(animeId) || [];
+    const hasDigitCandidate = candidates.some((candidate) => /\d/.test(String(candidate || "")));
 
-    if (relevantTorrents.length === 0 || candidates.length === 0) {
+    if (
+      candidates.length === 0 ||
+      (relevantTorrents.length === 0 && (!hasDigitCandidate || !feedEntry?.itemsForFeed?.length))
+    ) {
       results[key] = { matches: [], hasPrincipalMatch: false, status: "missing" };
       return;
     }
 
     const effectiveFansub = assignedFansub || principalFansub || '';
     const candidatesSig = candidates.join('||');
-    const torrentsSig = relevantTorrents
-      .map((t) => t.title || t.guid || t.link || '')
-      .join('||');
+    const torrentsSig = hasDigitCandidate
+      ? `full:${feedEntry.feedSig}`
+      : relevantTorrents
+          .map((t) => t.title || t.guid || t.link || '')
+          .join('||');
     const cacheKey = `${key}:${effectiveFansub}::${candidatesSig}::${torrentsSig}`;
 
     const cached = availabilityCache.get(cacheKey);
@@ -146,7 +168,12 @@ export function getBatchEpisodeTorrentAvailability(
       return;
     }
 
-    const matches = findTorrentMatchesPrecomputed(ep, relevantTorrents, candidates);
+    const matches =
+      hasDigitCandidate && feedEntry?.itemsForFeed?.length > 0
+        ? findTorrentMatchesPrecomputed(ep, feedEntry.itemsForFeed, candidates)
+        : relevantTorrents.length > 0
+          ? findTorrentMatchesPrecomputed(ep, relevantTorrents, candidates)
+          : [];
     const hasPrincipalMatch = hasPreferredFansubMatch(matches, effectiveFansub);
 
     const result = {

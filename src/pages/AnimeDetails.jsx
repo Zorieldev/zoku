@@ -31,7 +31,7 @@ import { AnimeInformation } from '../components/anime/details/AnimeInformation';
 import { AnimeDetailsTabs } from '../components/anime/details/AnimeDetailsTabs';
 import { AnimeFolderNotice } from '../components/anime/details/AnimeFolderNotice';
 import { AnimeDetailsBackdropHostContext } from '../components/anime/details/AnimeDetailsBackdropHostContext';
-import { METADATA_REFRESH_DAYS, ORPHAN_ANIME_ID, TORRENT_REFRESH_INTERVAL_MS } from '../constants';
+import { METADATA_REFRESH_DAYS, ORPHAN_ANIME_ID } from '../constants';
 import { buildStoredAnimeEntry, getPreferredAnimeTitle } from '../utils/animeEntry';
 import { useTitleLanguage } from '../hooks/useTitleLanguage';
 import {
@@ -47,7 +47,7 @@ import {
   mergeDetectedInboxEvents,
 } from '../utils/activityEvents';
 import { buildEpisodeFileMap, buildVisibleEpisodeNumbers } from '../utils/episodeFiles';
-import { isVideoFileName } from '../utils/fileParsing';
+import { getDetectedFansubs, isVideoFileName } from '../utils/fileParsing';
 import {
   acceptSuggestedFolder,
   rejectSuggestedFolder,
@@ -193,21 +193,6 @@ function buildRefreshedMetadataPatch(stored, safeApiData) {
     replaceCachedImageUrl(stored?.coverImage, nextData.coverImage, { persistent: true });
   }
   return nextData;
-}
-
-const NON_FANSUB_TAG = /^(?:\d{3,4}p|\d{3,4}\s*[x×]\s*\d{3,4}|4k|8k|hevc|h\.?26[45]|x26[45]|av1|aac|flac|opus|10[- ]?bit|8[- ]?bit|web(?:-?dl)?|blu-?ray|bdrip|hdtv|proper|repack|multi|dual audio|eng|english|jpn|japanese|esp|spa|spanish|french|german|russian|vost(?:fr|es)?|subs?|complete|batch)$/i;
-
-function getDetectedFansubs(files = []) {
-  const fansubs = new Map();
-  files.forEach((file) => {
-    const candidate = String(file?.name || '').match(/^\s*\[([^\]]{2,40})\]/)?.[1]?.trim();
-    if (!candidate || NON_FANSUB_TAG.test(candidate) ||
-      /\b(?:\d{3,4}p|\d{3,4}\s*[x×]\s*\d{3,4}|4k|8k|hevc|h\.?26[45]|x26[45]|av1|aac|flac|opus|10[- ]?bit|8[- ]?bit)\b/i.test(candidate) ||
-      /^[\da-f]{8,}$/i.test(candidate) || !/[a-z]/i.test(candidate)) return;
-    const key = candidate.toLocaleLowerCase('es');
-    if (!fansubs.has(key)) fansubs.set(key, candidate);
-  });
-  return [...fansubs.values()].sort((first, second) => first.localeCompare(second, 'es'));
 }
 
 function getFolderDetectedDate(inboxItems = [], folderName) {
@@ -438,6 +423,7 @@ function AnimeDetailsContent() {
     principalFansub,
     getItemsForAnime,
     getItemsForFansub,
+    ensureFresh: ensureTorrentsFresh,
     refresh: refreshTorrents,
     isLoading: torrentsLoading,
     lastFetch: torrentsLastFetch,
@@ -794,7 +780,7 @@ function AnimeDetailsContent() {
   );
   const localMetadata = useMemo(() => {
     if (!isLocalFolder) return [];
-    const fansubs = getDetectedFansubs(animeFilesData.files);
+    const fansubs = getDetectedFansubs(animeFilesData.files, availableFolder?.folderName || folderName);
     const metadata = [{
       label: fansubs.length === 1 ? t('pages.animeDetails.page.fansubDetected') : fansubs.length > 1 ? t('pages.animeDetails.page.fansubsDetected') : t('pages.animeDetails.page.fansubLabel'),
       value: fansubs.length ? fansubs.join(', ') : t('pages.animeDetails.page.notDetected'),
@@ -810,7 +796,7 @@ function AnimeDetailsContent() {
       metadata.push({ label: t('pages.animeDetails.page.locationLabel'), value: linkedFolder.physicalPath });
     }
     return metadata;
-  }, [isLocalFolder, animeFilesData.files, data.inboxItems, folderName, linkedFolder?.physicalPath, t]);
+  }, [isLocalFolder, animeFilesData.files, availableFolder?.folderName, data.inboxItems, folderName, linkedFolder?.physicalPath, t]);
   const hasValidLocalPlayer = isValidPlayerConfig(data.settings?.playerConfig);
   const effectiveTorrentFansub = getEffectiveTorrentSourceFansub(mainAnime, principalFansub);
   const hasMainAnime = Boolean(mainAnime);
@@ -826,26 +812,37 @@ function AnimeDetailsContent() {
   );
 
   useEffect(() => {
-    if (!mainAnime || !isAnimeActivelyAiring(mainAnime)) return;
-    if (!refreshTorrents || torrentsLoading) return;
+    if (!mainAnime) return;
+    ensureTorrentsFresh?.();
+  }, [mainAnime, ensureTorrentsFresh]);
 
-    const lastFetchMs = torrentsLastFetch ? Number(torrentsLastFetch) : 0;
-    const isStale = !lastFetchMs || Date.now() - lastFetchMs >= TORRENT_REFRESH_INTERVAL_MS;
-    if (!isStale) return;
-
-    refreshTorrents();
-  }, [mainAnime, refreshTorrents, torrentsLastFetch, torrentsLoading]);
-
-  // Refrescar los feeds de torrent cuando cambia el fansub, así los episodios
-  // del nuevo feed aparecen en la lista sin tener que esperar el ciclo normal.
+  // Refrescar los feeds de torrent solo cuando cambia realmente el fansub del mismo anime,
+  // evitando recargas forzadas innecesarias en cada montaje o carga asíncrona inicial.
+  const prevTorrentFansubRef = useRef({
+    animeId,
+    initialized: Boolean(mainAnime),
+    fansub: mainAnime?.torrentSourceFansub,
+  });
   useEffect(() => {
-    if (!mainAnime || !refreshTorrents || torrentsLoading) return;
+    if (!mainAnime) {
+      prevTorrentFansubRef.current = {
+        animeId,
+        initialized: false,
+        fansub: undefined,
+      };
+      return;
+    }
+    const prev = prevTorrentFansubRef.current;
+    const nextFansub = mainAnime.torrentSourceFansub;
+    prevTorrentFansubRef.current = { animeId, initialized: true, fansub: nextFansub };
+    if (!prev.initialized || prev.animeId !== animeId || prev.fansub === nextFansub) return;
+    if (!refreshTorrents || torrentsLoading) return;
     refreshTorrents();
-    // Intencional: solo queremos reaccionar al cambio de fansub, no a refreshTorrents
+    // Intencional: solo queremos reaccionar al cambio real de fansub del anime activo, no a refreshTorrents
     // ni torrentsLoading, porque incluir esas deps causaría re-ejecuciones no deseadas
     // (cambiarian en cada fetch) o loops infinitos (refreshTorrents cambia al llamarse).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mainAnime?.torrentSourceFansub]);
+  }, [animeId, mainAnime, mainAnime?.torrentSourceFansub]);
 
   const candidateFolders = useMemo(() => {
     if (libraryAvailability !== 'available' || !mainAnime?.malId || !mainAnime?.isInLibrary || mainAnime?.autoLinkDisabled || mainAnime?.folderName || hasLocalFiles)

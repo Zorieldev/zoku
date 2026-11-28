@@ -404,8 +404,13 @@ function Recent() {
     getItemsForFansub,
     isLoading: torrentsLoading,
     error: torrentsError,
+    ensureFresh: ensureTorrentsFresh,
     refresh: refreshTorrents,
   } = useTorrent();
+
+  useEffect(() => {
+    ensureTorrentsFresh?.();
+  }, [ensureTorrentsFresh]);
   const isTorrentPending = Boolean(torrentsLoading && (!torrentData || torrentData.length === 0));
   const { localFilesIndex, libraryAvailability } = useLibrary();
 

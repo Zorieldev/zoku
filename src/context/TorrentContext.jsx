@@ -25,6 +25,7 @@ import {
 } from '../utils/torrentFeedMerge';
 
 const CACHE_DURATION = TORRENT_REFRESH_INTERVAL_MS;
+const ERROR_RETRY_DELAY_MS = 30000;
 const TORRENT_CACHE_STORAGE_KEY = 'zoku:torrent_feeds_cache:v1';
 
 function loadPersistedFeeds() {
@@ -107,6 +108,10 @@ export function TorrentProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [feedRelevantKey, storeData.settings, principalFansub, preferredRes],
   );
+  const requiredFeedsKey = useMemo(
+    () => requiredFeeds.map((f) => f.key).join('|'),
+    [requiredFeeds],
+  );
 
   const [feedsByKey, setFeedsByKey] = useState(() => loadPersistedFeeds());
   const [data, setData] = useState(() => {
@@ -126,6 +131,14 @@ export function TorrentProvider({ children }) {
   const timerRef = useRef(null);
   const requestIdRef = useRef(0);
   const feedsRef = useRef(feedsByKey);
+  const myAnimesRef = useRef(storeData.myAnimes);
+  myAnimesRef.current = storeData.myAnimes;
+  const isLoadingRef = useRef(false);
+  const inFlightCycleRef = useRef(null);
+  const lastFetchRef = useRef(lastFetch);
+  const hasErrorRef = useRef(false);
+  const lastErrorAtRef = useRef(0);
+  const staleWhileHiddenRef = useRef(false);
   const consecutiveErrorsRef = useRef(0);
 
   const resetFeedState = useCallback((invalidateInFlight = false) => {
@@ -139,6 +152,12 @@ export function TorrentProvider({ children }) {
     }
 
     feedsRef.current = {};
+    isLoadingRef.current = false;
+    inFlightCycleRef.current = null;
+    hasErrorRef.current = false;
+    lastErrorAtRef.current = 0;
+    staleWhileHiddenRef.current = false;
+    lastFetchRef.current = null;
     setFeedsByKey({});
     setData([]);
     setError(null);
@@ -152,17 +171,28 @@ export function TorrentProvider({ children }) {
   }, [feedsByKey]);
 
   const runFeedCycle = useCallback(
-    async (force = false) => {
-      if (storeLoading) return;
+    (force = false) => {
+      if (storeLoading) return Promise.resolve();
 
       if (requiredFeeds.length === 0) {
         resetFeedState(true);
-        return;
+        return Promise.resolve();
+      }
+
+      if (
+        !force &&
+        inFlightCycleRef.current &&
+        inFlightCycleRef.current.key === requiredFeedsKey
+      ) {
+        return inFlightCycleRef.current.promise;
       }
 
       const requestId = ++requestIdRef.current;
+      isLoadingRef.current = true;
       setIsLoading(true);
       setError(null);
+
+      const cyclePromise = (async () => {
 
       // Preservar feeds requeridos o recientes, purgando feeds huérfanos/ingeridos
       // que superen 30 días o queden vacíos tras podar animes completados/abandonados.
@@ -170,7 +200,7 @@ export function TorrentProvider({ children }) {
       const requiredKeySet = new Set(requiredFeeds.map((f) => f.key));
       const nextFeeds = {};
       const now = Date.now();
-      const completedAnimeProfiles = buildCompletedAnimeProfiles(storeData.myAnimes);
+      const completedAnimeProfiles = buildCompletedAnimeProfiles(myAnimesRef.current);
 
       Object.entries(feedsRef.current || {}).forEach(([key, feed]) => {
         const isRequired = requiredKeySet.has(key);
@@ -277,17 +307,24 @@ export function TorrentProvider({ children }) {
           if (isRecent && hasItems) committedFeeds[key] = feed;
         });
 
+        const nextLastFetch = latestFetch || lastFetchRef.current || null;
         feedsRef.current = committedFeeds;
+        lastFetchRef.current = nextLastFetch;
         setFeedsByKey(committedFeeds);
         setData(Object.values(committedFeeds).flatMap((feed) => feed.items || []));
-        setLastFetch(latestFetch || null);
+        setLastFetch(nextLastFetch);
         savePersistedFeeds(committedFeeds);
 
         if (errors.length > 0) {
           setError(errors[0]);
+          hasErrorRef.current = true;
+          lastErrorAtRef.current = Date.now();
           consecutiveErrorsRef.current += 1;
         } else {
           setError(null);
+          hasErrorRef.current = false;
+          lastErrorAtRef.current = 0;
+          staleWhileHiddenRef.current = false;
           consecutiveErrorsRef.current = 0;
         }
       } catch (cycleError) {
@@ -300,22 +337,33 @@ export function TorrentProvider({ children }) {
         // más nuevo se encarga. Se evita `return` en finally para no pisar
         // resultados previos (no-unsafe-finally).
         if (requestId === requestIdRef.current) {
+          isLoadingRef.current = false;
+          if (inFlightCycleRef.current?.requestId === requestId) {
+            inFlightCycleRef.current = null;
+          }
           setIsLoading(false);
 
           const nextDelay =
             errors.length > 0 && consecutiveErrorsRef.current < 3
-              ? 30000 // 30 segundos si hay un error transitorio
+              ? ERROR_RETRY_DELAY_MS // 30 segundos si hay un error transitorio
               : CACHE_DURATION; // 10 minutos si todo va bien o si ya falló 3 veces
 
           if (timerRef.current) clearTimeout(timerRef.current);
           timerRef.current = setTimeout(() => {
-            if (typeof document !== 'undefined' && document.hidden) return;
+            if (typeof document !== 'undefined' && document.hidden) {
+              staleWhileHiddenRef.current = true;
+              return;
+            }
             void runFeedCycle(false);
           }, nextDelay);
         }
       }
+      })();
+
+      inFlightCycleRef.current = { key: requiredFeedsKey, requestId, promise: cyclePromise };
+      return cyclePromise;
     },
-    [requiredFeeds, resetFeedState, storeData.myAnimes, storeLoading],
+    [requiredFeeds, requiredFeedsKey, resetFeedState, storeLoading],
   );
 
   const getFeedForFansub = useCallback((fansubName) => {
@@ -375,17 +423,18 @@ export function TorrentProvider({ children }) {
       existingFeed = { fansub: fansubName, key: targetKey, items: [] };
     }
 
+    const now = Date.now();
     const merged = mergeFeedItems(existingFeed.items || [], newItems);
-    const completedAnimeProfiles = buildCompletedAnimeProfiles(storeData.myAnimes);
+    const completedAnimeProfiles = buildCompletedAnimeProfiles(myAnimesRef.current);
     const pruned = pruneFeedItems(merged, {
       maxAgeMs: DEFAULT_FEED_EXPIRATION_MS,
-      nowMs: Date.now(),
+      nowMs: now,
       completedAnimeProfiles,
     });
     const updatedFeed = {
       ...existingFeed,
       items: pruned,
-      lastFetch: Date.now(),
+      lastFetch: now,
     };
 
     const nextFeeds = {
@@ -393,11 +442,49 @@ export function TorrentProvider({ children }) {
       [targetKey]: updatedFeed,
     };
 
+    const nextLastFetch = Math.max(Number(lastFetchRef.current || 0), now);
     feedsRef.current = nextFeeds;
+    lastFetchRef.current = nextLastFetch;
     setFeedsByKey(nextFeeds);
     setData(Object.values(nextFeeds).flatMap((f) => f.items || []));
+    setLastFetch(nextLastFetch);
     savePersistedFeeds(nextFeeds);
-  }, [storeData.myAnimes]);
+  }, []);
+
+  const ensureFresh = useCallback(() => {
+    if (storeLoading || requiredFeeds.length === 0) {
+      return Promise.resolve(false);
+    }
+
+    if (isLoadingRef.current) {
+      return inFlightCycleRef.current
+        ? inFlightCycleRef.current.promise.then(() => false)
+        : Promise.resolve(false);
+    }
+
+    const now = Date.now();
+    if (hasErrorRef.current) {
+      if (now - lastErrorAtRef.current < ERROR_RETRY_DELAY_MS) {
+        return Promise.resolve(false);
+      }
+      staleWhileHiddenRef.current = false;
+      return runFeedCycle(false).then(() => true);
+    }
+
+    const lastFetchMs = Number(lastFetchRef.current || 0);
+    const isStale =
+      staleWhileHiddenRef.current ||
+      !Number.isFinite(lastFetchMs) ||
+      lastFetchMs <= 0 ||
+      now - lastFetchMs >= CACHE_DURATION;
+
+    if (!isStale) {
+      return Promise.resolve(false);
+    }
+
+    staleWhileHiddenRef.current = false;
+    return runFeedCycle(false).then(() => true);
+  }, [requiredFeeds.length, runFeedCycle, storeLoading]);
 
   useEffect(() => {
     if (storeLoading) return;
@@ -409,22 +496,29 @@ export function TorrentProvider({ children }) {
 
     runFeedCycle(false);
 
-    const handleVisibilityChange = () => {
-      if (typeof document !== 'undefined' && !document.hidden) {
-        runFeedCycle(false);
-      }
+    const handleVisibilityOrFocus = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      void ensureFresh();
     };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', handleVisibilityOrFocus);
+    }
 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', handleVisibilityOrFocus);
+      }
       // Invalidar el request en vuelo: sin esto, un ciclo que resuelva tras el
       // desmontaje encontraría su guarda vigente y re-agendaría un nuevo ciclo
       // (loop de fetches en background post-unmount).
       requestIdRef.current += 1;
+      isLoadingRef.current = false;
+      inFlightCycleRef.current = null;
     };
-  }, [requiredFeeds, resetFeedState, runFeedCycle, storeLoading]);
+  }, [ensureFresh, requiredFeeds, resetFeedState, runFeedCycle, storeLoading]);
 
   const refresh = useCallback((fansub = null) => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -446,6 +540,7 @@ export function TorrentProvider({ children }) {
       getItemsForFansub,
       getItemsForAnime,
       ingestTorrentItems,
+      ensureFresh,
       refresh,
     }),
     [
@@ -459,6 +554,7 @@ export function TorrentProvider({ children }) {
       getItemsForFansub,
       getItemsForAnime,
       ingestTorrentItems,
+      ensureFresh,
       refresh,
     ],
   );

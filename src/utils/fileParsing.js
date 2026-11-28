@@ -167,3 +167,50 @@ export function detectConstantNumbers(fileNames) {
   const first = numbersPerFile[0];
   return first.filter((num) => numbersPerFile.every((nums) => nums.includes(num)));
 }
+
+const NON_FANSUB_TAG =
+  /^(?:\d{3,4}p|\d{3,4}\s*[x×]\s*\d{3,4}|4k|8k|hevc|h\.?26[45]|x26[45]|av1|aac|flac|opus|10[- ]?bit|8[- ]?bit|web(?:-?dl)?|blu-?ray|bdrip|hdtv|proper|repack|multi|dual audio|eng|english|jpn|japanese|esp|spa|spanish|french|german|russian|vost(?:fr|es)?|subs?|complete|batch)$/i;
+
+function extractLeadingFansubTag(rawName) {
+  const candidate = String(rawName || "").match(/^\s*\[([^\]]{2,40})\]/)?.[1]?.trim();
+  if (
+    !candidate ||
+    NON_FANSUB_TAG.test(candidate) ||
+    /\b(?:\d{3,4}p|\d{3,4}\s*[x×]\s*\d{3,4}|4k|8k|hevc|h\.?26[45]|x26[45]|av1|aac|flac|opus|10[- ]?bit|8[- ]?bit)\b/i.test(candidate) ||
+    /^[\da-f]{8,}$/i.test(candidate) ||
+    !/[a-z]/i.test(candidate)
+  ) {
+    return null;
+  }
+  return candidate;
+}
+
+/**
+ * Extrae los nombres de fansub detectados en prefijos `[Grupo]` de archivos locales,
+ * con fallback opcional al nombre de la carpeta (p. ej. batches o carpetas offline).
+ *
+ * @param {Array<string|{name?: string}>} files
+ * @param {string} [fallbackName]
+ * @returns {string[]}
+ */
+export function getDetectedFansubs(files = [], fallbackName = "") {
+  const fansubs = new Map();
+  const list = Array.isArray(files) ? files : [];
+
+  list.forEach((file) => {
+    const rawName = typeof file === "string" ? file : file?.name;
+    const candidate = extractLeadingFansubTag(rawName);
+    if (!candidate) return;
+    const key = candidate.toLocaleLowerCase("es");
+    if (!fansubs.has(key)) fansubs.set(key, candidate);
+  });
+
+  if (fansubs.size === 0 && fallbackName) {
+    const fallbackCandidate = extractLeadingFansubTag(fallbackName);
+    if (fallbackCandidate) {
+      fansubs.set(fallbackCandidate.toLocaleLowerCase("es"), fallbackCandidate);
+    }
+  }
+
+  return [...fansubs.values()].sort((first, second) => first.localeCompare(second, "es"));
+}

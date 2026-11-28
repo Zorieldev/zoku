@@ -1,5 +1,5 @@
 import { findFolderByIdentity } from "../utils/folderIdentity";
-import { useState, useMemo, useCallback, useRef, useLayoutEffect, memo } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef, useLayoutEffect, memo } from "react";
 import { useNavigate, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useStore } from "../hooks/useStore";
@@ -370,8 +370,13 @@ function Dashboard() {
     data: torrentData,
     principalFansub,
     getItemsForFansub,
+    ensureFresh: ensureTorrentsFresh,
     isLoading: torrentsLoading,
   } = useTorrent();
+
+  useEffect(() => {
+    ensureTorrentsFresh?.();
+  }, [ensureTorrentsFresh]);
   const { playingEp, playEpisode, toggleEpisodeWatched, showToast } = usePlayback();
 
   const [activeShelfTab, setActiveShelfTab] = useState("recent");
